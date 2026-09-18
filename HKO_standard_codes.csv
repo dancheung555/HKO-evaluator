@@ -1,0 +1,62 @@
+Code,Geographical Coordinates,Latitude (N),Longitude (E),Station Name,Station Type
+BHD,22° 11' 51" N, 114° 12' 43" E,22.1975,114.2119,Bluff Head (Stanley),Weather / Wind
+BR1,22° 29' 36" N, 114° 06' 18" E,22.4933,114.1050,Beas River,Automatic Weather
+CCB,22° 12' 28" N, 114° 01' 52" E,22.2078,114.0311,Cheung Chau Beach,Automatic Wind
+CCH,22° 12' 04" N, 114° 01' 36" E,22.2011,114.0267,Cheung Chau,Automatic Weather
+CP1,22° 17' 20" N, 114° 09' 21" E,22.2889,114.1558,Central Pier,Automatic Weather / Wind
+CPH,22° 20' 53" N, 114° 06' 33" E,22.3481,114.1092,Ching Pak House (Tsing Yi),Automatic Weather
+CWB,22° 15' 48" N, 114° 17' 59" E,22.2633,114.2997,Clear Water Bay,Automatic Weather
+EPC,22° 32' 48" N, 114° 25' 42" E,22.5467,114.4283,Ping Chau (Tung Ping Chau),Automatic Weather
+GI,22° 17' 06" N, 114° 06' 46" E,22.2850,114.1128,Green Island,Weather / Wind
+HKA,22° 18' 34" N, 113° 55' 19" E,22.3094,113.9219,Hong Kong International Airport (Chek Lap Kok),Reference / Synoptic
+HKO,22° 18' 07" N, 114° 10' 27" E,22.3019,114.1742,Hong Kong Observatory Headquarters,Reference / Synoptic
+HKP,22° 16' 42" N, 114° 09' 44" E,22.2783,114.1622,Hong Kong Park,Automatic Weather
+HKS,22° 14' 51" N, 114° 10' 25" E,22.2475,114.1736,Wong Chuk Hang,Automatic Weather
+HPV,22° 16' 14" N, 114° 11' 01" E,22.2706,114.1836,Happy Valley,Automatic Weather
+JKB,22° 18' 57" N, 114° 15' 36" E,22.3158,114.2600,Tseung Kwan O,Automatic Weather
+KAT,22° 32' 11" N, 114° 18' 07" E,22.5364,114.3019,Kat O,Automatic Weather
+KFB,22° 25' 58" N, 114° 07' 15" E,22.4328,114.1208,Kadoorie Farm and Botanic Garden,Automatic Weather
+KLT,22° 20' 06" N, 114° 11' 05" E,22.3350,114.1847,Kowloon City,Automatic Weather
+KP,22° 18' 43" N, 114° 10' 22" E,22.3119,114.1728,King's Park Meteorological Station,Reference / Upper-Air
+KSC,22° 22' 13" N, 114° 18' 45" E,22.3703,114.3125,Kau Sai Chau,Automatic Weather
+KTG,22° 19' 07" N, 114° 13' 29" E,22.3186,114.2247,Kwun Tong,Automatic Weather
+LAM,22° 13' 34" N, 114° 06' 31" E,22.2261,114.1086,Lamma Island,Automatic Weather
+LFS,22° 28' 08" N, 113° 59' 01" E,22.4689,113.9836,Lau Fau Shan,Automatic Weather
+NGP,22° 15' 31" N, 113° 54' 46" E,22.2586,113.9128,Ngong Ping,Automatic Weather
+NLS,22° 15' 48" N, 113° 54' 40" E,22.2633,113.9111,Nei Lak Shan,Automatic Weather
+PEN,22° 17' 28" N, 114° 02' 36" E,22.2911,114.0433,Peng Chau,Automatic Weather
+PLC,22° 28' 31" N, 114° 14' 15" E,22.4753,114.2375,Tai Mei Tuk,Automatic Weather
+QUB,22° 17' 28" N, 114° 12' 48" E,22.2911,114.2133,Quarry Bay,Tide Gauge / Rainfall
+SC,22° 20' 51" N, 113° 53' 24" E,22.3475,113.8900,Sha Chau,Weather / Wind
+SE,22° 18' 35" N, 114° 12' 48" E,22.3097,114.2133,Kai Tak,Weather / Wind
+SE1,22° 18' 18" N, 114° 13' 01" E,22.3050,114.2169,Kai Tak Runway Park,Automatic Weather
+SEK,22° 26' 10" N, 114° 05' 05" E,22.4361,114.0847,Shek Kong,Automatic Weather
+SF,22° 17' 41" N, 114° 10' 07" E,22.2947,114.1686,Star Ferry (Kowloon),Weather
+SHA,22° 24' 09" N, 114° 12' 36" E,22.4025,114.2100,Sha Tin,Automatic Weather
+SKG,22° 22' 32" N, 114° 16' 28" E,22.3756,114.2744,Sai Kung,Automatic Weather
+SKW,22° 16' 54" N, 114° 14' 10" E,22.2817,114.2361,Shau Kei Wan,Automatic Weather
+SLW,22° 17' 28" N, 113° 54' 25" E,22.2911,113.9069,Sha Lo Wan,Automatic Weather
+SPW,22° 13' 12" N, 113° 53' 38" E,22.2200,113.8939,Shek Pik,Tide Gauge
+SSH,22° 30' 07" N, 114° 06' 40" E,22.5019,114.1111,Sheung Shui,Automatic Weather
+SSP,22° 20' 09" N, 114° 08' 13" E,22.3358,114.1369,Sham Shui Po,Automatic Weather
+STY,22° 12' 51" N, 114° 13' 07" E,22.2142,114.2186,Stanley,Automatic Weather
+TAP,22° 28' 17" N, 114° 21' 38" E,22.4714,114.3606,Tap Mun,Automatic Weather
+TBT,22° 29' 14" N, 114° 00' 51" E,22.4872,114.0142,Tsim Bei Tsui,Tide Gauge / Rainfall
+TC,22° 21' 28" N, 114° 13' 04" E,22.3578,114.2178,Tate's Cairn,Weather / Radar
+TKL,22° 31' 43" N, 114° 09' 24" E,22.5286,114.1567,Ta Kwu Ling,Automatic Weather
+TLS,22° 29' 05" N, 114° 07' 03" E,22.4847,114.1175,Tai Lung,Automatic Weather
+TME,22° 28' 20" N, 114° 21' 50" E,22.4722,114.3639,Tap Mun East,Automatic Wind
+TMS,22° 24' 38" N, 114° 07' 28" E,22.4106,114.1244,Tai Mo Shan,Automatic Weather
+TMW,22° 16' 16" N, 114° 17' 18" E,22.2711,114.2883,Tai Miu Wan,Tide Gauge
+TPK,22° 26' 10" N, 114° 11' 20" E,22.4361,114.1889,Tai Po Kau,Tide Gauge / Wind
+TU1,22° 23' 34" N, 113° 57' 57" E,22.3928,113.9658,Tuen Mun Children and Juvenile Home,Automatic Weather
+TUN,22° 23' 25" N, 113° 58' 31" E,22.3903,113.9753,Tuen Mun Government Offices,Automatic Wind
+TW,22° 22' 43" N, 114° 07' 33" E,22.3786,114.1258,Tsuen Wan Shing Mun Valley,Automatic Weather
+TY1,22° 20' 39" N, 114° 06' 36" E,22.3442,114.1100,New Tsing Yi Station,Automatic Weather
+TYW,22° 24' 10" N, 114° 19' 23" E,22.4028,114.3231,Pak Tam Chung (Tsak Yue Wu),Automatic Weather
+VP1,22° 15' 51" N, 114° 09' 18" E,22.2642,114.1550,The Peak,Automatic Weather
+WGL,22° 10' 54" N, 114° 18' 11" E,22.1817,114.3031,Waglan Island,Automatic Weather / Tide Gauge
+WLP,22° 28' 06" N, 114° 00' 15" E,22.4683,114.0042,Wetland Park,Automatic Weather
+WTS,22° 20' 23" N, 114° 11' 26" E,22.3397,114.1906,Wong Tai Sin,Automatic Weather
+YCT,22° 26' 54" N, 114° 10' 38" E,22.4483,114.1772,Tai Po (Yuen Chau Tsai Park),Automatic Weather
+YLP,22° 26' 28" N, 114° 01' 09" E,22.4411,114.0192,Yuen Long Park,Automatic Weather

@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <title>Daily Data Download</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="Daily Data Download">
+    <meta name="description" content="Daily Data Download">
+    <meta name="recordId" content="2018123100000006948">
+    <meta name="lang" content="en">
+	<meta property="fb:app_id" content="468280339992518" />
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content="Daily Data Download" />
+	<meta property="og:description" content="Daily Climate Data Download 1. Select a station. Station : Please select station ===Manned Weather Station=== Hong Kong Observatory Hong Kong International Airport ===Automatic Weather Station=== Beas River Bluff Head" />
+	<meta property="og:image" content="" />
+	<meta property="og:url" content="https://www.hko.gov.hk/en/cis/downloadpage.htm" />
+	<meta property="og:image:width" content="600" />
+	<meta property="og:image:height" content="314" />
+    <!-- Bootstrap -->
+    <link id="styleSheet0" href="../../css/bootstrap.css" rel="stylesheet" media="screen" type="text/css">
+    <link id="styleSheet1" href="../../css/bsplus.css" rel="stylesheet" media="all" type="text/css">
+    <link id="styleSheet2" href="../../css/default.css" rel="stylesheet" media="screen" type="text/css">
+    <link id="styleSheet3" href="../../css/layout.css" rel="stylesheet" media="all" type="text/css">
+    <link href="../../css/flexslider.css" rel="stylesheet" media="all" type="text/css">
+    <link href="../../css/jquery-ui.min.css" rel="stylesheet" media="all" type="text/css">
+    <style type="text/css">
+	.headerArea:after {
+		background-image: url(../../images/setion_banner/satc.jpg);
+	}
+		
+    </style>
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:/ -->
+    <!--[if lt IE 9]>
+    <script type="text/javascript" src="js/html5shiv.js"></script>
+    <script type="text/javascript" src="js/respond.min.js"></script>
+    <![endif]-->
+    <script type="text/javascript" src="../../js/jquery.min.js"></script>
+    <script type="text/javascript" src="../../js/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="../../js/jquery.cookie.js"></script>
+    <script type="text/javascript" src="../../js/jquery.easing.js"></script>
+    <script type="text/javascript" src="../../js/jquery.flexslider.js"></script>
+    <script type="text/javascript" src="../../js/menu.js"></script>
+    <script type="text/javascript" src="../../js/bootstrap.js"></script>
+	
+    <script type="text/javascript">
+		
+var menu_id = '';
+var section_id = '2018010100000010126';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		var randomFileName=Math.random()*100; 
+		$(document).ready(function() {
+			$('head').append('<link rel="stylesheet" type="text/css" href="style.css?a='+randomFileName +'">');
+		});
+		var popup;
+			function makeExternalPopup(url) {
+				popup = window.open(url, "popup_id", "scrollbars,resizable,width=800,height=800");
+		}
+	
+
+
+
+
+
+		var randomFileName=Math.random()*100; 
+		$(document).ready(function() {
+			$('head').append('<link rel="stylesheet" type="text/css" href="style.css?a='+randomFileName +'">');
+		});
+		var popup;
+			function makeExternalPopup(url) {
+				popup = window.open(url, "popup_id", "scrollbars,resizable,width=800,height=800");
+		}
+	
+
+		
+			var codeArray= new Array("TEMP","MAX_TEMP","MIN_TEMP","MSLP","DEW_PT","WET_BULB","RH","RF","SUNSHINE","GLOBAL","PREV_DIR","MEAN_WIND","GRASS");
+			var nameArray= new Array("Mean Temperature","Max Temperature","Min Temperature","Pressure","Dew Point Temp","WET Bulb Temp","Relative Humidity",
+			"Rainfall","Bright Sunshine","Global Solar Radiation","Prevailing Wind Direction","Wind Speed","Grass Min Temperature");
+			var fullNameArray= new Array("Mean Temperature","Maximum Temperature","Minimum Temperature","Mean Pressure",
+				"Mean Dew Point Temperature","Mean Wet-Bulb Temperature","Mean Relative Humidity","Total Rainfall","Total Bright Sunshine",
+				"Global Solar Radiation","Prevailing Wind Direction ","Mean Wind Speed","Grass Minimun Temperature");
+
+
+			var codeArrayhko= new Array("MSLP","TEMP","DEW_PT","WET_BULB","RH","CLD","RF","MAX_TEMP","MIN_TEMP","SUNSHINE","GLOBAL","EVAPO",
+							"LIGHT_GROUND","LIGHT_CLOUD","PREV_DIR","MEAN_WIND","GRASS","SEATEMP_NP_AM","SEATEMP_NP_PM","SEATEMP_WGL","VIS_HKA");
+			var nameArrayhko= new Array("Pressure","Mean Temp","Dew Point Temp","WET-Bulb Temp","Relative Humidity","Amount of Cloud","Rainfall",
+							"Max Temp","Min Temp","Bright Sunshine","Global Solar Radiation","Evaporation","Cloud-to-Ground","Cloud-to-Cloud",
+							"Prevailing Wind Direction","Wind Speed","Grass Min Temp","Sea Temp (a.m.)","Sea Temp (p.m.)","Sea Temp","Reduced Visibility Hours");
+			var fullNameArrayhko= new Array("Mean Pressure",
+							"Mean Temperature",
+							"Mean Dew Point Temperature",
+							"Mean Wet-Bulb Temperature",
+							"Mean Relative Humidity",
+							"Mean Amount of Cloud",
+							"Total Rainfall",
+							"Maximum Temperature",
+							"Minimum Temperature",
+							"Total Bright Sunshine at King's Park",
+							"Global Solar Radiation at King's Park",
+							"Total Evaporation at King's Park",
+							"Total Cloud-to-Ground Lightning Strokes detected over the Hong Kong Territory",
+							"Total Cloud-to-Cloud Lightning Strokes detected over the Hong Kong Territory",
+							"Prevailing Wind Direction at Waglan Island",
+							"Mean Wind Speed at Waglan Island",
+							"Grass Minimun Temperature",
+							"Mean Sea Temperature (a.m.) at North Point",
+							"Mean Sea Temperature (p.m.) at North Point",
+							"Mean Sea Temperature at Waglan Island",
+							"Number of hours of Reduced Visibility at Hong Kong International Airport");
+
+			
+			var downLoadType = "";
+			var downLoadYear = "";
+			var downLoadLoaction = "";
+			var dropdownIsReady = false;
+			
+			var stn = getParameterByName("stn");
+			var ele = getParameterByName("ele");
+			var y_val = getParameterByName("y");
+			
+			var checkfirstele = true;
+			var checkfirstyear = true;
+			//ajax_get_data(stn,ele,y_val);
+			$(document).ready(function(){
+			
+			
+			
+			if(stn&&ele&&y_val){
+				var sta = document.getElementById('awsStation');
+				var staValue = stn;
+				var checkSta = false;
+				var checkEle = false;
+				for(var i=0; i < sta.options.length; i++)
+				{
+				  if(sta.options[i].value == staValue)
+					{
+						
+						sta.selectedIndex = i;
+						changeElementList();
+						changeYearList();
+
+					}
+				}
+			
+				
+					/*
+				$('#awsStation').change(function(){ 
+				
+					var elm = document.getElementById('stationEle');
+					var elmValue = ele;
+						console.log("elm.options.length"+elm.options.length);			
+					for(var y=0; y < elm.options.length; y++)
+					{
+						console.log(elm.options[y].value);
+					  if(elm.options[y].value == elmValue)
+						{
+							elm.selectedIndex = y;
+							changeYearList();
+						}
+					}
+				});
+				
+				
+				var yea = document.getElementById('stationYear');
+				var yeaValue = y_val;
+				
+				for(var z=0; z < yea.options.length; z++)
+				{
+				  if(yea.options[z].value == yeaValue)
+					{	
+					console.log("year add");
+						yea.selectedIndex = z;
+					}
+				}
+				*/
+				
+				
+			}
+
+	
+			});
+			
+
+			function downloadCSV(){
+				
+				var stn = document.getElementById('awsStation').value;
+				var ele = document.getElementById('stationEle').value;
+				var y_val = document.getElementById('stationYear').value;
+				
+				if(stn != "" && ele !="" && y_val != ""){
+					var station = stn;
+					var element = ele;
+						
+						if(stn == "HKO"){
+							station = getHKOStation(ele);
+							element = getElementName(ele);
+						}if(stn == "TP"){
+							station = "TPO";
+							element = getElementName(ele);
+						}if(stn == "HUD"){
+							station = "SHL";
+							element = getElementName(ele);
+						}else{
+							element = getElementName(ele);
+						}
+				
+					var a = document.createElement('a');
+					a.setAttribute('href', "https://data.weather.gov.hk/weatherAPI/D1/caller.php?stn="+station+"&ele="+element+"&yr="+y_val);
+					//a.setAttribute('href', "../../cis/csvfile" + station + "/" + y_val + "/daily_" + station + "_" + element + "_" + y_val + "../../en/cis/files/.csv");
+					//a.setAttribute('download', "daily_" + station + "_" + element + "_" + y_val + "../../en/cis/files/.csv");
+					a.style.display = 'none';
+					document.body.appendChild(a);
+					a.click();
+					//document.body.removeChild(a);
+				}else{
+					alert("Please select station,year and element");
+				}
+				
+				
+			}
+			function changeElementDropDown(){
+				var stn = document.getElementById('awsStation').value;
+				var y_val = document.getElementById('stationYear').value;
+				
+				if(y_val == "ALL"){
+					var theSelect = document.getElementById('stationYear');
+					var lastValue = theSelect.options[2].value;
+					y_val = lastValue;
+				}
+				
+				if(stn == "HKO"){
+				
+				
+				$.ajax({
+				url: "./individual_day/daily_" + y_val + "../../en/cis/files/.xml",
+				dataType: "text",
+				success: function(xml) {
+					var json = $.parseJSON(xml);
+						$("#stationEle option").remove();
+						for(var i = 0; i < json.stn.data.length; i++){
+							var tempCode = json.stn.data[i].code;
+							$.ajax({
+								async: false,
+								url: "./hko../../en/cis/files/.xml",
+								dataType: "text",
+								success: function(hko) {
+									var json2 = $.parseJSON(hko);
+									var startYear;
+									var endYear;	
+									for(var y = 0; y < json2.hko.length; y++){
+										if(json2.hko[y].code == tempCode){
+											startYear = json2.hko[y].startYear;
+											endYear = json2.hko[y].endYear;
+										}
+									}
+									var hkoDropdown = document.getElementById('stationEle'); 
+									if(y_val >= startYear && y_val <= endYear){
+										
+										var optionElement=document.createElement("option");
+										optionElement.text = getFullEleName(stn,tempCode);
+										optionElement.value = tempCode;
+										
+										try
+										{
+											hkoDropdown.add(optionElement,x.options[null]);
+										}
+										catch (e){
+											hkoDropdown.add(optionElement);
+										}
+									}
+								}
+							});		
+						}
+					}
+				});
+				}else{
+					
+					$.ajax({
+						
+						async: true,
+						url: "./aws/individual_day/daily_" + stn + "_" + y_val + "../../en/cis/files/.xml",
+						dataType: "text",
+						success: function(xml) {
+							var json = $.parseJSON(xml);
+							if(json.stn.element.length > 1){
+								var awsDropdown = document.getElementById('stationEle'); 
+								$("#stationEle option").remove();
+								
+								for(var i = 0; i < json.stn.element.length; i++){
+									var optionawsElement=document.createElement("option");
+									
+									optionawsElement.innerHTML = getFullEleName(stn,json.stn.element[i][0]);
+									optionawsElement.value = json.stn.element[i][0];
+									try
+									{	
+										console.log("Form A");
+										awsDropdown.add(optionawsElement,x.options[null]);
+									}
+									catch (e){
+									console.log("Form B");
+										awsDropdown.add(optionawsElement);
+									}
+								}
+								
+							}
+						}
+					});
+				}
+
+			}
+			function changeYearDropDown(){
+				var stn = document.getElementById('awsStation').value;
+				
+				if(stn == ""){
+					$("#stationYear option").remove();
+					$("#stationEle option").remove();
+					return;
+				}else if(stn == "HKO"){
+					$.ajax({
+						url: "./hko../../en/cis/files/.xml",
+						dataType: "text",
+						success: function(hko) {
+							var json = $.parseJSON(hko);
+							var startYear;
+							var endYear;
+							for(var i = 0; i < json.hko.length; i++){
+								if(json.hko[i].code == "TEMP"){
+									startYear = json.hko[i].startYear;
+									endYear = json.hko[i].endYear;
+								}
+							}
+							if(y_val == null){
+								y_val = endYear.toString();
+							}else if(y_val > endYear){
+								y_val = endYear.toString();
+							} else if(y_val <startYear){
+								y_val = startYear.toString();
+							}
+							var dropdown = document.getElementById('stationYear'); 
+							$("#stationYear option").remove();
+							$("#stationEle option").remove();
+							var optionYearSelect=document.createElement("option");
+							optionYearSelect.text = "Please select year ";
+							optionYearSelect.value = "";
+							try
+							{
+								dropdown.add(optionYearSelect,x.options[null]);
+							}
+							catch (e){
+								dropdown.add(optionYearSelect);
+							}
+							var optionYear=document.createElement("option");
+							optionYear.text = "ALL";
+							optionYear.value = "ALL";
+							try
+							{
+								dropdown.add(optionYear,x.options[null]);
+							}
+							catch (e){
+								dropdown.add(optionYear);
+							}
+							
+							for(var i=endYear; i>=startYear; i--){
+								if(i >1946 || i<1940){
+									var option=document.createElement("option");
+									option.text=i;
+									option.value=i;
+									/*if(i == y_val){
+										option.selected = true;
+									}*/
+								try
+								  {
+									dropdown.add(option,x.options[null]);
+								  }
+								catch (e)
+								  {
+									dropdown.add(option);
+								  }
+								}
+							}
+						
+						}
+						
+				
+					});	
+					
+				}else{
+					$.ajax({
+						url: "./aws/aws../../en/cis/files/.xml",
+						dataType: "text",
+						success: function(aws) {
+							var json = $.parseJSON(aws);
+							var startYear;
+							var endYear;
+							for(var i = 0; i < json.aws.length; i++){
+								if(json.aws[i].code == stn){
+									startYear = json.aws[i].startYear;
+									endYear = json.aws[i].endYear;
+								}
+							}
+							if(y_val == null){
+								y_val = endYear.toString();
+							}else if(y_val > endYear){
+								y_val = endYear.toString();
+							} else if(y_val <startYear){
+								y_val = startYear.toString();
+							}
+							var dropdown = document.getElementById('stationYear'); 
+							$("#stationYear option").remove();
+							$("#stationEle option").remove();
+							var optionYear=document.createElement("option");
+							optionYear.text = "Please select year";
+							optionYear.value = "";
+							try
+							{
+								dropdown.add(optionYear,x.options[null]);
+							}
+							catch (e){
+								dropdown.add(optionYear);
+							}
+							var optionYear=document.createElement("option");
+							optionYear.text = "ALL";
+							optionYear.value = "ALL";
+							try
+							{
+								dropdown.add(optionYear,x.options[null]);
+							}
+							catch (e){
+								dropdown.add(optionYear);
+							}
+							for(var i=endYear; i>=startYear; i--){
+								if(i >1946 || i<1940){
+									var option=document.createElement("option");
+									option.text=i;
+									option.value=i;
+									/*if(i == y_val){
+										option.selected = true;
+									}*/
+								try
+								  {
+									dropdown.add(option,x.options[null]);
+								  }
+								catch (e)
+								  {
+									dropdown.add(option);
+								  }
+							}
+						  }
+						}
+					});
+				}
+			}
+		
+			function changeYearList(){
+				var stn = document.getElementById('awsStation').value;
+				var ele = document.getElementById('stationEle').value;
+				
+				if(stn == "HKO"){
+					$.ajax({
+						url: "./hko../../en/cis/files/.xml",
+						dataType: "text",
+						success: function(hko) {
+							var json = $.parseJSON(hko);
+							var startYear;
+							var endYear;
+							for(var i = 0; i < json.hko.length; i++){
+								if(json.hko[i].code == ele){
+									startYear = json.hko[i].startYear;
+									endYear = json.hko[i].endYear;
+								}
+							}
+				
+							var dropdown = document.getElementById('stationYear'); 
+							$("#stationYear option").remove();
+							var optionYearSelect=document.createElement("option");
+							optionYearSelect.text = "Please select year";
+							optionYearSelect.value = "";
+							try
+							{
+								dropdown.add(optionYearSelect,x.options[null]);
+							}
+							catch (e){
+								dropdown.add(optionYearSelect);
+							}
+							var optionYear=document.createElement("option");
+							optionYear.text = "ALL";
+							optionYear.value = "ALL";
+							try
+							{
+								dropdown.add(optionYear,x.options[null]);
+							}
+							catch (e){
+								dropdown.add(optionYear);
+							}
+							
+							for(var i=endYear; i>=startYear; i--){
+								if(i >1946 || i<1940){
+									var option=document.createElement("option");
+									option.text=i;
+									option.value=i;
+									if(i == y_val && checkfirstyear){
+										option.selected = true;
+										checkfirstyear = false;
+									}
+								try
+								  {
+									dropdown.add(option,x.options[null]);
+								  }
+								catch (e)
+								  {
+									dropdown.add(option);
+								  }
+								}
+							}
+						
+						}
+						
+				
+					});	
+					
+					
+				}else{
+				
+					$.ajax({
+						url: "./aws/aws../../en/cis/files/.xml",
+						dataType: "text",
+						success: function(aws) {
+							var json = $.parseJSON(aws);
+							var startYear;
+							var endYear;
+							for(var i = 0; i < json.aws.length; i++){
+								if(json.aws[i].code == stn){
+									startYear = json.aws[i].startYear;
+									endYear = json.aws[i].endYear;
+								}
+							}
+
+							var dropdown = document.getElementById('stationYear'); 
+							$("#stationYear option").remove();
+							var optionYear=document.createElement("option");
+							optionYear.text = "Please select year";
+							optionYear.value = "";
+							try
+							{
+								dropdown.add(optionYear,x.options[null]);
+							}
+							catch (e){
+								dropdown.add(optionYear);
+							}
+							var optionYear=document.createElement("option");
+							optionYear.text = "ALL";
+							optionYear.value = "ALL";
+							try
+							{
+								dropdown.add(optionYear,x.options[null]);
+							}
+							catch (e){
+								dropdown.add(optionYear);
+							}
+							for(var i=endYear; i>=startYear; i--){
+								if(i >1946 || i<1940){
+									var option=document.createElement("option");
+									option.text=i;
+									option.value=i;
+									
+								if(i == y_val && checkfirstyear){
+										option.selected = true;
+										checkfirstyear = false;
+								}
+								
+								try
+								  {
+									dropdown.add(option,x.options[null]);
+								  }
+								catch (e)
+								  {
+									dropdown.add(option);
+								  }
+							}
+						  }
+						}
+					});
+					
+					
+				}
+				
+				
+			}
+			
+			
+			function changeElementList(){
+				var stn = document.getElementById('awsStation').value;
+				var dateTime = new Date();
+				var currentYear = dateTime.getFullYear();
+				var startYear = 1884;
+				if (stn != ""){
+					if(stn == "HKO"){
+					$.ajax({
+						async: false,
+						url:  "./hko../../en/cis/files/.xml",
+						dataType: "text",
+						success: function(hko) {
+							var json = $.parseJSON(hko);
+							var endYear;
+							
+							var hkoDropdown = document.getElementById('stationEle'); 
+							$("#stationEle option").remove();
+							$("#stationYear option").remove();			
+							var optionawsElement=document.createElement("option");
+							optionawsElement.innerHTML = "Please select element";
+							optionawsElement.value = "";
+							try
+							{
+								hkoDropdown.add(optionawsElement,x.options[null]);
+							}
+							catch (e){
+								hkoDropdown.add(optionawsElement);
+							}
+							for(var i = 2; i < json.hko.length; i++){
+								var optionawsElement=document.createElement("option");
+								optionawsElement.innerHTML = getFullEleName(stn,json.hko[i].code);
+								optionawsElement.value = json.hko[i].code;
+								
+								if(ele == json.hko[i].code && checkfirstele){
+									optionawsElement.selected = true;
+									checkfirstele = false;
+								}
+								try
+								{
+									hkoDropdown.add(optionawsElement,x.options[null]);
+								}
+								catch (e){
+									hkoDropdown.add(optionawsElement);
+								}
+								
+							}
+						
+						}
+						
+					});
+					
+				}else{
+
+					$.ajax({
+						async: false,
+						url:  "./aws/aws../../en/cis/files/.xml",
+						dataType: "text",
+						success: function(aws) {
+							var json = $.parseJSON(aws);
+							var endYear;
+							for(var i = 0; i < json.aws.length; i++){
+								if(json.aws[i].code == stn){
+									endYear = json.aws[i].endYear;
+									break;
+								}
+							}
+							$.ajax({
+						
+								async: false,
+								url: "./aws/individual_day/daily_" + stn + "_" + endYear + "../../en/cis/files/.xml",
+								dataType: "text",
+								success: function(xml) {
+									var json2 = $.parseJSON(xml);
+									if(json2.stn.element.length >= 1){
+										var awsDropdown = document.getElementById('stationEle'); 
+										$("#stationEle option").remove();
+										$("#stationYear option").remove();
+										var optionawsElement=document.createElement("option");
+										optionawsElement.innerHTML = "Please select element";
+										optionawsElement.value = "";
+										try
+										{	
+										
+											awsDropdown.add(optionawsElement,x.options[null]);
+										}
+										catch (e){
+										
+											awsDropdown.add(optionawsElement);
+										}
+										for(var i = 0; i < json2.stn.element.length; i++){
+											var optionawsElement=document.createElement("option");
+											
+											optionawsElement.innerHTML = getFullEleName(stn,json2.stn.element[i][0]);
+											optionawsElement.value = json2.stn.element[i][0];
+											if(ele == json2.stn.element[i][0] && checkfirstele){
+												optionawsElement.selected = true;
+												checkfirstele = false;
+											}
+											try
+											{	
+											
+												awsDropdown.add(optionawsElement,x.options[null]);
+											}
+											catch (e){
+											
+												awsDropdown.add(optionawsElement);
+											}
+										}
+										
+									}
+								}
+							});
+							
+						}
+					});
+					
+				}
+			
+				}else{
+					$("#stationEle option").remove();
+					$("#stationYear option").remove();
+				}
+			}
+	
+		
+			function ajax_get_data(stn,ele,y_val){
+				
+				if(stn != null){
+				
+					if(stn != "HKO"){
+						var stnName = "";
+						$.ajax({
+
+						url: "../aws/awsInfo_uc../../en/cis/files/.xml",
+
+						dataType: "text",
+
+						success: function(xml) {
+
+							var json = $.parseJSON(xml);
+
+							for(var i = 0; i < json.aws.length; i++){
+
+								if(json.aws[i].code == stn){
+
+									if(stn == "HKA"){
+										stnName = "Hong Kong International Airport";
+									}
+									else{
+										stnName = json.aws[i].eng;
+									}
+								}
+
+							}
+
+							if(stnName == null){
+
+								if(window.location.href.indexOf("gov.hk") > -1) {
+
+								   window.location.href = './not_found';
+
+								}
+
+							}
+			
+				
+				
+						$.ajax({
+						
+
+						url: "../aws/aws../../en/cis/files/.xml",
+
+						dataType: "text",
+
+						success: function(aws) {
+
+							var json = $.parseJSON(aws);
+
+							var startYear;
+
+							var endYear;
+
+							for(var i = 0; i < json.aws.length; i++){
+
+								if(json.aws[i].code == stn){
+
+									startYear = json.aws[i].startYear;
+
+									endYear = json.aws[i].endYear;
+
+								}
+
+							}
+
+							if(y_val == null){
+
+								y_val = endYear.toString();
+
+							}else if(y_val > endYear){
+
+								y_val = endYear.toString();
+
+							} else if(y_val <startYear){
+
+								y_val = startYear.toString();
+
+							}
+							
+							$('#title').html("Station : <span class=\"stationTextColor\">" + stnName + "</span></br></br></br></br>" + "Weather element : <span class=\"stationTextColor\">"+ getFullEleName(stn,ele)+"</span>");
+
+
+							var dropdown = document.getElementById('dropdown'); 
+							
+							var optionAll=document.createElement("option");
+							optionAll.text = "ALL";
+							optionAll.value = "ALL";
+							try
+							{
+								dropdown.add(optionAll,x.options[null]);
+							}
+							catch (e){
+								dropdown.add(optionAll);
+							}
+							
+					
+
+							for(var i=endYear; i>=startYear; i--){
+
+								if(i >1946 || i<1940){
+
+									var option=document.createElement("option");
+
+									option.text=i;
+
+									option.value=i;
+
+									if(i == y_val){
+
+										option.selected = true;
+
+									}
+
+								try
+
+								  {
+
+									dropdown.add(option,x.options[null]);
+
+								  }
+
+								catch (e)
+
+								  {
+
+									dropdown.add(option);
+
+								  }
+
+							}
+
+						  }
+					
+						}
+
+					});
+				
+						}}
+				
+				);
+				}else{
+					$.ajax({
+						url: "./hko../../en/cis/files/.xml",
+						dataType: "text",
+						success: function(hko) {
+							var json = $.parseJSON(hko);
+							var startYear;
+							var endYear;
+							for(var i = 0; i < json.hko.length; i++){
+								if(json.hko[i].code == ele){
+									startYear = json.hko[i].startYear;
+									endYear = json.hko[i].endYear;
+								}
+							}
+							
+							if(y_val == null){
+								y_val = endYear.toString();
+							}else if(y_val > endYear){
+								y_val = endYear.toString();
+							} else if(y_val <startYear){
+								y_val = startYear.toString();
+							}
+							
+							$('#title').html("Station : <span class=\"stationTextColor\">Hong Kong Observatory</span>" + "</br></br></br></br>" + "Weather element : <span class=\"stationTextColor\">" + getFullEleName(stn,ele)+"</span>");	
+				
+
+							var dropdown = document.getElementById('dropdown'); 
+							var optionAll=document.createElement("option");
+							optionAll.text = "ALL";
+							optionAll.value = "ALL";
+							try
+							{
+								dropdown.add(optionAll,x.options[null]);
+							}
+							catch (e){
+								dropdown.add(optionAll);
+							}
+							
+							for(var i=endYear; i>=startYear; i--){
+								if(i >1946 || i<1940){
+									var option=document.createElement("option");
+									option.text=i;
+									option.value=i;
+									if(i == y_val){
+										option.selected = true;
+									}
+								try
+								  {
+									dropdown.add(option,x.options[null]);
+								  }
+								catch (e)
+								  {
+									dropdown.add(option);
+								  }
+								}
+							}
+						
+						}
+						
+				
+					});	
+
+				}
+				
+				downLoadYear2 = y_val;
+					
+				if(downLoadYear2 != null){
+				
+					var station2 = stn;
+					var element2 = ele;
+						
+						if(stn == "HKO"){
+							station2 = getHKOStation(ele);
+							element2 = getElementName(ele);
+						}if(stn == "TP"){
+							station2 = "TPO";
+							element2 = getElementName(ele);
+						}if(stn == "HUD"){
+							station2 = "SHL";
+							element2 = getElementName(ele);
+						}else{
+							element2 = getElementName(ele);
+						}
+						
+
+					link = "../../cis/csvfile" + downLoadYear2 + "/daily_" + station2 + "_" + element2 + "_" + y_val + "../../en/cis/files/.csv";
+					
+					document.getElementById("downLoadLink").innerHTML = "<button type=\"button\" class=\"dButton\" onclick=\"document.getElementById('downLoadContext').click();\">Download</button><a id=\"downLoadContext\" style=\"display:none;\"href=\""+ link +"\" target=\"_blank\">Download</a>";
+				
+				}
+				
+				}else{
+				
+					window.location.href = './not_found';
+				}
+			
+			}
+			
+			
+			function SelectStn() {
+				var sel = document.getElementById('aws');
+
+				for(var i = 0, j = sel.options.length; i < j; ++i) {
+					if(sel.options[i].value === stn) {
+					   sel.selectedIndex = i;
+					   break;
+					}
+				}
+			}
+			
+			
+			function createLink(){
+				
+				downLoadYear = document.getElementById("dropdown").value;
+
+				if(downLoadYear){
+					
+					
+				var station = stn;
+				var element = ele;
+					
+					if(stn == "HKO"){
+						station = getHKOStation(ele);
+						element = getElementName(ele);
+					}if(stn == "TP"){
+							station = "TPO";
+							element = getElementName(ele);
+						}if(stn == "HUD"){
+							station = "SHL";
+							element = getElementName(ele);
+						}else{
+						element = getElementName(ele);
+					}
+				
+					
+					link = "../../cis/csvfile" + downLoadYear + "/daily_" + station + "_" + element + "_" + downLoadYear + "../../en/cis/files/.csv";
+					
+					document.getElementById("downLoadLink").innerHTML = "<button type=\"button\" class=\"dButton\" onclick=\"document.getElementById('downLoadContext').click();\">Download</button><a id=\"downLoadContext\" style=\"display:none;\"href=\""+ link +"\" target=\"_blank\">Download</a>";
+				
+				}
+			}
+			
+			function changeType(){
+			
+				downLoadType = document.getElementById("selectType").value;
+				
+				switch (downLoadType) {
+					case "month":
+						document.getElementById("aws").style.display = "block";
+						document.getElementById("selectYear").style.display = "none";
+						document.getElementById("downLoadLink").innerHTML ="";
+						document.getElementById("selectYear").selectedIndex = 0;
+						document.getElementById("aws").selectedIndex = 0;
+						downLoadLoaction = "";
+						downLoadYear ="";
+						
+						break;
+					case "day":
+						document.getElementById("aws").style.display = "block";
+						document.getElementById("downLoadLink").innerHTML ="";
+						document.getElementById("selectYear").selectedIndex = 0;
+						document.getElementById("aws").selectedIndex = 0;
+						downLoadLoaction = "";
+						downLoadYear ="";
+						break;
+					default:
+						document.getElementById("aws").style.display = "none";
+						document.getElementById("selectYear").style.display = "none";					
+						document.getElementById("downLoadLink").innerHTML ="";
+						document.getElementById("selectYear").selectedIndex = 0;
+						document.getElementById("aws").selectedIndex = 0;
+						downLoadLoaction = "";
+						downLoadYear ="";
+	
+					
+						break;
+				}
+			}
+			
+			
+			function changeYear(){
+			
+				downLoadYear = document.getElementById("selectYear").value;
+				
+				if(downLoadYear){
+					createLink();
+				}else{
+					document.getElementById("downLoadLink").innerHTML ="";
+				}
+		
+			}
+			
+			function getElementName(inputEle){
+			
+				var eleArray = new Array ("MSLP","TEMP","DEW_PT","WET_BULB","RH","CLD","RF","MAX_TEMP","MIN_TEMP","SUNSHINE","GLOBAL","EVAPO","LIGHT_GROUND","LIGHT_CLOUD",
+					"PREV_DIR","MEAN_WIND","GRASS","SEATEMP_NP_AM","SEATEMP_NP_PM","SEATEMP_WGL","VIS_HKA");
+					
+				var eleArrayNew = new Array ("MSLP","TEMP","DEW","WET","RH","CLD","RF","MAXT","MINT","SUN","GSR",
+				"EVAP","LGTG","LGTC","PDIR","WSPD","GMT","SSTA","SSTP","SST","RVIS");
+				
+				var tempA = eleArray.indexOf(inputEle);
+				
+				return eleArrayNew[tempA];
+
+			}
+			function getHKOStation(inputEle){
+				
+				var station = "";
+				switch(inputEle){
+					case "SUNSHINE":
+						station = "KP";
+					break;
+					case "GLOBAL":
+						station = "KP";
+					break;
+					case "EVAPO":
+						station = "KP";
+					break;
+					case "PREV_DIR":
+						station = "WGL";
+					break;
+					case "MEAN_WIND":
+						station = "WGL";
+					break;
+					case "SEATEMP_WGL":
+						station = "WGL";
+					break;
+					case "SEATEMP_NP_AM":
+						station = "NPF";
+					break;
+					case "SEATEMP_NP_PM":
+						station = "NPF";
+					break;
+					case "LIGHT_GROUND":
+						station = "HK";
+					break;
+					case "LIGHT_CLOUD":
+						station = "HK";
+					break;
+					case "VIS_HKA":
+						station = "HKA";
+					break;
+					default:
+						station = "HKO";
+					break;
+				
+				}			
+				return station;
+			}
+			
+			
+			function changeLocation(){
+				downLoadLoaction = document.getElementById("aws").value;
+				
+				
+				
+				switch (downLoadType) {
+					case "month":
+						if(downLoadLoaction){
+							createLink();
+						}
+						else{
+							document.getElementById("downLoadLink").innerHTML ="";
+						}
+						
+						break;
+					case "day":
+						if(downLoadLoaction){
+							document.getElementById("selectYear").style.display = "block";
+						}
+						else{
+							document.getElementById("downLoadLink").innerHTML ="";
+						}
+						break;
+					default:
+						break;
+				}
+				if(downLoadYear){
+					createLink();
+				}
+				
+			}
+			
+			function create_zip() {
+			
+				if(downLoadType && downLoadYear && downLoadLoaction){
+				
+					var zip = new JSZip();
+				
+						//var CSV = 'CSV_content';
+						// Fill CSV variable
+						
+						var CSV = readTextFile("individual_month/monthly_BHD_MAX_TEMP../../en/cis/files/.csv");
+						
+						zip.file("file../../en/cis/files/.csv", CSV);
+						
+						CSV = readTextFile("individual_month/monthly_BHD_MEAN_MAX../../en/cis/files/.csv");
+						
+						zip.file("file1../../en/cis/files/.csv", CSV);
+
+					/*
+					zip.generateAsync({
+						type: "base64"
+					}).then(function(content) {
+						window.location.href = "data:application/zip;base64," + content;
+					});
+					*/
+					
+					zip.generateAsync({type:"blob"})
+						.then(function(content) {
+							// see ../../en/cis/files/FileSaver.js
+							var rand = Math.floor((Math.random() * 100000000) + 1);
+							
+							saveAs(content, "file_" + rand + "../../en/cis/files/.zip");
+							
+							
+							
+							//window.location.reload();
+						});
+				}else{
+					alert("請選擇所需資料");
+				
+				}
+			//	content = zip.generate();
+			//	location.href="data:application/zip;base64," + content;
+			}
+
+	
+			function readTextFile(file){
+				var allText ="";
+				var rawFile = new XMLHttpRequest();
+
+				rawFile.open("GET", file + "?"+Math.floor((Math.random() * 10000) + 1), false);
+				rawFile.onreadystatechange = function ()
+				{
+					if(rawFile.readyState === 4)
+					{
+						if(rawFile.status === 200 || rawFile.status == 0)
+						{
+							allText = rawFile.responseText;
+							
+							//shiftDataIntoArray(allText);
+						   // alert(allText);
+						}
+					}
+				}
+				rawFile.send(null);
+				
+				return allText;
+				
+			}
+			
+
+			function getParameterByName(name, url) {
+		
+				if (!url) url = window.location.href;
+				name = name.replace(/[\[\]]/g, "\\$&");
+				var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+					results = regex.exec(url);
+				if (!results) return null;
+				if (!results[2]) return '';
+				return decodeURIComponent(results[2].replace(/\+/g, ""));
+			}
+			function GetURLParameter(sParam){
+				var sPageURL=window.location.search.substring(1);
+				var sURLVariables=sPageURL.split('&');
+				for(var i=0;i<sURLVariables.length;i++){
+					var sParameterName=sURLVariables[i].split('=');
+					if(sParameterName[0]==sParam){
+						return sParameterName[1];
+					}
+				}
+			}
+						
+			function getFullEleName(stn,item){
+			
+				if(stn == "HKO"){
+					return fullNameArrayhko[jQuery.inArray(item,codeArrayhko)];
+				}else{
+					return fullNameArray[jQuery.inArray(item,codeArray)];
+				}
+			
+				
+			}
+			function getChiNum(item)
+			{
+				var str ="";
+				var numArray= new Array("零","一","二","三","四","五","六","七","八","九");
+				for(var i=0;i<item.length; i++){
+					if(!isNaN(item.substr(i,1))){
+						str = str + numArray[item.substr(i,1)];
+					}
+				}
+				return str;
+			}
+			
+			
+		
+
+
+	</script>
+</head>
+<body id="page_bg">
+<div id="skipwrapper">
+    <a id="top" title="page top"></a>
+    <a id="skiptocontent" href="#mainContentSkip" class="access">Skip Content</a>
+</div>
+<div id="wrap">
+    <div id="header" class="headerArea">
+        <div class="container">
+            <div class="headerTool">
+				<script type="text/javascript">createHeader();</script>
+            </div>
+        </div>
+    </div>
+    <div class="bodyArea">
+        <div class="container">
+            <div class="contentArea">
+                <a id="mainContentSkip"></a>
+                <div class="mainHeader"></div>
+                <div class="breadcrumb"></div>
+				<script type="text/javascript">pageTop();</script>
+				<div id="mainContent" class="mainContent">
+                <!--Begin Content-->
+                <h1>Daily Data Download</h1>
+                <div class="border_blank">
+                    <script type="text/javascript" src="../../en/cis/files/jquery.min.js"></script>
+	<script type="text/javascript" src="../../en/cis/files/jszip.js"></script>
+	<script type="text/javascript" src="../../en/cis/files/FileSaver.js"></script>
+	<script></script>
+
+	
+			<table class="MainTable">
+			<tr>
+				<td class="dataDownload" colspan="3">
+					<img src="../../en/cis/images/book.jpg" class="dataDownloadTitleImg"></img>
+				</td>	
+			</tr>
+			<tr>
+				<td colspan="3">
+				<div class="dataDownloadT">					
+					<p class="dataDownloadTitle">
+						Daily Climate Data Download
+					</p>
+				</div>
+				</td>
+			</tr>
+			<tr>
+				<td class="dataDownloadTD1" width="33%">
+	
+					</br>
+					</br>
+					<p class="headtextSizeT">1. Select a station.</p>
+					</br>
+					<p class="headtextSize">Station : </p>
+					<!--<select title="Please select Automatic Weather Observations"  class='dropdown'id="awsStation" onchange="changeYearDropDown()">-->
+					<select title="Please select Automatic Weather Observations"  class='dropdown'>   
+					   <option value="">Please select station</option>
+					   <option value=""></option>
+					   <option value="">===Manned Weather Station===</option>
+					   <option value="HKO">Hong Kong Observatory</option>
+					   <option value="HKA">Hong Kong International Airport</option>
+					   <option value=""></option>
+					   <option value="">===Automatic Weather Station===</option>
+					   <option value="BR1">Beas River</option>
+					   <option value="BHD">Bluff Head</option>
+					   <option value="CP1">Central Pier</option>
+					   <option value="CCH">Cheung Chau</option>
+					   <option value="CPH">Ching Pak House(Tsing Yi)</option>
+					   <option value="GI">Green Island</option>
+					   <option value="HPV">Happy Valley</option>
+					   <option value="HKP">Hong Kong Park</option>
+					   <option value="SE">Kai Tak</option>
+					   <option value="SE1">Kai Tak Runway Park</option>
+					   <option value="KFB">Kadoorie Farm and Botanic Garden</option>
+					   <option value="KAT">Kat O</option>
+					   <option value="KSC">Kau Sai Chau</option>
+					   <option value="KP">King's Park</option>
+					   <option value="KLT">Kowloon City</option>
+					   <option value="KTG">Kwun Tong</option>
+					   <option value="LAM">Lamma Island</option>
+					   <option value="LFS">Lau Fau Shan</option>
+					   <option value="NLS">Nei Lak Shan</option>
+					   <option value="TY1">New Tsing Yi Station</option>
+					   <option value="NGP">Ngong Ping</option>
+					   <option value="TYW">Pak Tam Chung (Tsak Yue Wu)</option>
+					   <option value="PEN">Peng Chau</option>
+					   <option value="EPC">Ping Chau</option>
+					   <option value="SKG">Sai Kung</option>
+					   <option value="SLW">Sha Lo Wan</option>
+					   <option value="SHA">Sha Tin</option>
+					   <option value="SSP">Sham Shui Po</option>
+					   <option value="SKW">Shau Kei Wan</option>
+					   <option value="SEK">Shek Kong</option>
+					   <option value="SSH">Sheung Shui</option>
+					   <option value="STY">Stanley</option>
+					   <option value="TKL">Ta Kwu Ling</option>
+					   <option value="PLC">Tai Mei Tuk</option>
+					   <option value="TMS">Tai Mo Shan</option>
+					   <option value="TP">Tai Po</option>
+					   <option value="TAP">Tap Mun</option>
+					   <option value="TC">Tate's Cairn</option>
+					   <option value="VP1">The Peak</option>
+					   <option value="JKB">Tseung Kwan O</option>
+					   <option value="TWN">Tsuen Wan</option>
+					   <option value="TW">Tsuen Wan Shing Mun Valley</option>
+					   <option value="TU1">Tuen Mun Children and Juvenile Home</option>
+					   <option value="WGL">Waglan Island</option>
+					   <option value="WLP">Wetland Park</option>
+					   <option value="HKS">Wong Chuk Hang</option>
+					   <option value="WTS">Wong Tai Sin</option>
+					   <option value="YLP">Yuen Long Park</option>
+					   <option value=""></option>
+					   <option value="">===Automatic Weather Buoy===</option>
+					   <option value="WB2">Automatic Weather Buoy No.2</option>
+					   <option value="WB8">Automatic Weather Buoy No.8</option>
+					   <option value=""></option>
+					   <option value="">===Automatic Wind Station===</option>
+					   <option value="CCB">Cheung Chau Beach</option>
+					   <option value="NP">North Point</option>
+					   <option value="SC">Sha Chau</option>
+					   <option value="HUD">Shell Oil Depot</option>
+					   <option value="SHW">Siu Ho Wan</option>
+					   <option value="SF">Star Ferry(Kowloon)</option>
+					   <option value="TMT">Tai Mo To</option>
+					   <option value="TO">Tai O</option>
+					   <option value="TPK">Tai Po Kau</option>
+					   <option value="TUN">Tuen Mun Government Offices</option>
+					   <option value="YTS">Yi Tung Shan</option>
+					   <option value="TME">Tap Mun East</option>
+					   <option value=""></option>
+					   <option value="">===Automatic Rainfall Station===</option>
+					   <option value="R28">Au Tau</option>
+					   <option value="R14">Cape D'Aguilar</option>
+					   <option value="R12">Discovery Bay</option>
+					   <option value="PPC">Po Pin Chau</option>
+					   <option value="R29">Lok Ma Chau</option>
+					   <option value="R11">Ngong Ping Fresh Water Reservoir</option>
+					   <option value="R19">Quarry Bay</option>
+					   <option value="R18">Sai Kung Sam Yuk Middle School</option>
+					   <option value="R24">Sha Tau Kok</option>
+					   <option value="R31">Tai Mei Tuk Pumping Station</option>
+					   <option value="R23">Tai Po Wong Shiu Chi Secondary School</option>
+					   <option value="R21">Tap Shek Kok</option>
+					   <option value="R22">Tsim Bei Tsui</option>
+					   <option value="TMR">Tuen Mun Reservior</option>
+					   <option value="TTC">Tai Tan Camp</option>
+					   <option value=""></option>
+					   <option value="">===Terminated Weather Station===</option>
+					   <option value="WCN">Central Plaza</option>
+					   <option value="CSW">Cheung Sha Wan</option>
+					   <option value="R30">Kat O Fisheries Research Sub-Station</option>
+					   <option value="YYC">Yau Yat Chuen</option>
+					   <option value="R32">Leung Shuen Wan</option>
+					   <option value="WB3">Automatic Weather Buoy No.3</option>
+					   <option value="SW">Sham Wat</option>
+					   <option value="R27">Yuen Long</option>
+					   <option value="R25">Pak Tam Au</option>
+					</select>
+					</br>
+					</br>
+				</td>
+				<td class="dataDownloadTD2" width="37%">
+		
+					</br>
+					</br>
+				
+					<p class="headtextSizeT">2. Select a weather element.</p>
+					</br>
+					<p class="headtextSize" >Weather element : </p>
+					<select id="stationEle"  class="dropdown" onchange="changeYearList()"></select>
+					</br>
+					</br>
+				</td>		
+				<td class="dataDownloadTD3" width="30%">
+
+					</br>
+					</br>
+					<p class="headtextSizeT">3. Select year.</p>
+					</br>
+					<p class="headtextSize">Year :</p>
+					<!--<select id="stationYear"  class='dropdown' onchange="changeElementDropDown()">-->
+					<select id="stationYear"  class="dropdown"></select>
+					</br>
+					</br>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					</br>
+					</br>
+					</br>
+					</br>
+					<div id="title" class="textSize"></div>
+					</br>
+					</br>
+
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<span class="textSize">Please select year&nbsp;&nbsp;</span>
+					<select id='dropdown' class='dropdown' onchange="createLink();"></select>
+					<span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+					<span id="downLoadLink" class="textSize"></span>
+					<span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+		
+				</td>
+			</tr>
+			
+			<tr>
+				<td>
+				</td>
+				<td  class="dLButtonTd dataDownloadTD4">
+					</br>
+					</br>
+					<p class="headtextSizeT">4. Click download button.</p>
+					</br>
+					<button id="downLoadCsvLink" class="dButton" onclick="downloadCSV();">Download</button>
+					</br>
+					</br>
+				</td>
+				<td>
+				</td>
+			</tr>
+			<tr>
+				<td  colspan="3">
+					</br>
+					</br>
+					</br>
+				</td>
+			</tr>
+			
+			<tr>
+
+			<td  colspan="3">
+			
+				<div class="DataS">
+				
+					<div class='downloadDiv'>
+						<a href="../../en/cis/files/User_Guide_EN.doc" class="dlEle" target="_blank" download>
+							Download station and element code
+							</br>
+						<img src="../../en/cis/images/downloadImg.png" class="downloadImg"></img></a>
+					</div>
+			
+				
+					<div class='stationDiv'>
+						<a href="../../en/cis/stn.htm" target="_blank" class="dlEle">
+							Station table	
+							</br>
+							</br>
+							<img src="../../en/cis/images/station.jpg" class="stationImg">
+						</a>
+					</div>
+				
+				
+					<div class='mapDiv'>
+						<a onclick="makeExternalPopup('/tc/cis/popup.htm')"  class="mapEle">
+							Station map
+							</br>
+							</br>
+							<img src="../../en/cis/images/map.jpg" class="mapImg">
+						</a>
+					</div>
+				</div>
+				
+			</td>
+				
+			</tr>
+			
+			<tr>
+				<td class="userguideTd" colspan="3">
+					</br>
+					
+				</td>
+			</tr>
+		</table>
+		
+		
+		<script></script> 
+<script>var last_revision_date = '27 June 2018';</script>
+                </div>
+				<!--End Content-->
+                </div>
+            </div>
+            <script type="text/javascript">pageBottom();</script>
+        </div>
+    </div>
+    <div id="footer" class="footerArea">
+        <div class="container"> 
+			<script type="text/javascript">createFooter();</script>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Self-hosted Open-Meteo API server.
+#
+# Running your own instance means unlimited API calls (no 10k/day public limit).
+# The server downloads ERA5 data files on demand from Open-Meteo's public S3
+# bucket into the named volume below, so disk usage grows as you query new
+# regions/years. The volume persists across container restarts.
+#
+# Start:      docker compose up -d
+# Check:      docker compose logs -f open-meteo
+# API:        http://localhost:8080/v1/archive  (same schema as the public API)
+# Reset data: docker compose down -v   (deletes all downloaded data)
+
+volumes:
+  open-meteo-data:
+
+services:
+  open-meteo:
+    image: ghcr.io/open-meteo/open-meteo
+    container_name: open-meteo
+    volumes:
+      - open-meteo-data:/app/data
+    environment:
+      REMOTE_DATA_DIRECTORY: https://openmeteo.s3.amazonaws.com/data/
+    ports:
+      # Bound to localhost only - the API is not exposed to your network.
+      - '127.0.0.1:8080:8080'
+    restart: always
