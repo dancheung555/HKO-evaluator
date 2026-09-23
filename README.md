@@ -4,6 +4,10 @@ Evaluate HKO weather forecasts (Task 1) and predict HKO extreme weather labels (
 ## Data sources
 
 - **HKO Open Data** - see lecture notes below; fetched by `data_getters/HKO_data_getter.py`.
+- **HKO Open Data (real-time)** - `data_getters/HKO_current_observations.py`
+  (current `rhrread` conditions) and `data_getters/HKO_current_forecasts.py`
+  (9-day hourly OCF forecast); one CSV per station under
+  `raw_data/HKO_current_observations/` and `raw_data/HKO_forecasts/`.
 - **Open-Meteo (ERA5 reanalysis)** - fetched by `data_getters/OM_data_getter.py`
   from a self-hosted Open-Meteo server (unlimited API calls). Start it with
   `docker compose up -d` inside `open-meteo/`; see `open-meteo/README.md`.
@@ -14,7 +18,8 @@ Evaluate HKO weather forecasts (Task 1) and predict HKO extreme weather labels (
 ### `raw_data/`
 
 Everything the getters download, kept in its raw (uncleaned) form. There are
-three families of CSV plus one leftover HTML page.
+three families of historical CSV, two folders of real-time snapshots, and one
+leftover HTML page.
 
 **1. `raw_data/<YEAR>_Stations/<CODE>.csv` - HKO station observations**
 
@@ -60,7 +65,8 @@ depths. This is the highest-resolution (hourly) form of the reanalysis data.
 
 **3. `raw_data/OM_daily_<YEAR>.csv` - Open-Meteo daily grid data**
 
-Written by `data_getters/OM_daily_data_getter.py` (currently 2020-2023). Same
+Written by `data_getters/OM_daily_data_getter.py`; files for 2020-2025 are
+present. Same
 grid, but each day's 24 hourly values are collapsed into **one row per (grid
 point, day)**: every numeric variable becomes `<var>_max`, `<var>_min`,
 `<var>_mean`, `<var>_median`; wind directions become `<var>_dominant` (circular
@@ -74,10 +80,64 @@ rows on `date`); the hourly files give finer detail when you need sub-daily
 signals such as overnight heat or rainfall timing. `weather_code` values are
 decoded in `weather_codes.txt`.
 
-**4. `raw_data/_downloadpage.html`**
+**4. `raw_data/HKO_current_observations/<CODE>.csv` - real-time station snapshot**
+
+One CSV per station, written by `data_getters/HKO_current_observations.py` from
+HKO's `rhrread` feed. The endpoint returns a single JSON payload covering every
+station at once, so the script matches HKO's place names against the TSV
+`Station Name` and splits the result out. This is a *snapshot*, not a history:
+re-running the script **overwrites** each file.
+
+| Column | Meaning |
+| --- | --- |
+| `Code`, `Latitude (N)`, `Longitude (E)` | Station identity (from `HKO_standard_codes.tsv`) |
+| `Temperature (C)` | Latest temperature reading |
+| `Humidity (%)` | Latest relative humidity |
+| `Rainfall (mm)` | Rainfall amount for the station (HKO's `max` field); blank when it reports none |
+| `Wind Direction`, `Wind Speed (km/h)`, `Wind Gust (km/h)` | Blank when the feed omits wind for that station |
+| `Recorded At` | Feed timestamp, ISO 8601 with the Hong Kong offset (`+08:00`) |
+
+*How to use it:* the closest thing to "live" HKO data - useful for checking the
+conditions behind a Task 3 label, or as a sanity check against today's forecast.
+Because each file is overwritten on every run, archive the CSVs (or append them
+to your own table) if you want an actual time series. Stations with no
+observation at all are skipped, so not every code in the TSV has a file.
+
+**5. `raw_data/HKO_forecasts/<CODE>.csv` - current 9-day hourly forecast**
+
+Written by `data_getters/HKO_current_forecasts.py`, again one CSV per station.
+These are the HKO/OCF forecasts that **Task 1 scores**, so they are the input to
+the evaluation rather than a feature. Only stations that actually publish an OCF
+forecast get a file; the rest 404 and are skipped.
+
+One row per **forecast hour** (~230 rows, covering about nine days):
+
+| Column | Meaning |
+| --- | --- |
+| `Code`, `Latitude (N)`, `Longitude (E)` | Station identity (from `HKO_standard_codes.tsv`) |
+| `Forecast Hour` | Forecast valid time as a `YYYYMMDDHH` stamp |
+| `Temperature (C)` | Forecast temperature |
+| `Relative Humidity (%)` | Forecast relative humidity |
+| `Wind Direction (deg)` | Forecast wind direction in degrees |
+| `Wind Speed (km/h)` | Forecast wind speed |
+| `Weather Code` | HKO icon code; blank for hours with no code |
+| `Model Time` | The model run the rows came from |
+| `Last Modified` | When HKO last regenerated the file |
+
+*How to use it:* parse `Forecast Hour` with
+`pd.to_datetime(..., format="%Y%m%d%H")` and join it against the observed
+history to measure forecast error - that comparison is Task 1. The whole file is
+replaced on each run, so run it a couple of times a day and keep the results if
+you want to study how a forecast evolves. The trailing row is often partial (a
+weather code and nothing else) and is kept with blanks rather than dropped.
+
+**6. `raw_data/_downloadpage.html`**
 
 A saved copy of HKO's "Daily Data Download" web page, kept for reference on the
 available stations/data types. It is not read by any script.
+
+`raw_data/HKO_current_forecasts/` is an empty leftover from an earlier output
+path; nothing writes to it and it can be deleted.
 
 ### `open-meteo/`
 
