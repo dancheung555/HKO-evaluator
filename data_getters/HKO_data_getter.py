@@ -33,10 +33,9 @@ CODES_FILE = ROOT / "HKO_standard_codes.tsv"
 url = "https://data.weather.gov.hk/weatherAPI/opendata/opendata.php"
 
 # Year of data to pull (tide dataTypes require a year; CLM types accept one)
-YEAR = 2023
+YEARS = [2020, 2021, 2022, 2023, 2024, 2025]
 
 # Station CSVs are grouped by year, e.g. raw_data/2025_Stations/BHD.csv
-STATION_DIR = RAW_DIR / f"{YEAR}_Stations"
 
 # 2. All potential station-level dataTypes from the HKO Open Data API
 #    {API dataType: base column name}
@@ -155,10 +154,13 @@ def load_stations() -> pd.DataFrame:
     return pd.read_csv(CODES_FILE, sep="\t", encoding="utf-8-sig")
 
 
-def main(codes=None):
-    stations = load_stations()
-    if codes:
-        stations = stations[stations["Code"].isin(codes)]
+
+
+stations = load_stations()
+
+for YEAR in YEARS:
+
+    STATION_DIR = RAW_DIR / f"{YEAR}_Stations"
 
     STATION_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -167,14 +169,13 @@ def main(codes=None):
         print(f"Fetching data for {code} ({station['Station Name']})...")
 
         merged = None
-        got, empty = [], []
+        got = []
         for data_type, column in data_types.items():
             payload = fetch_json(data_type, code, YEAR)
             time.sleep(PAUSE_BETWEEN_REQUESTS)
 
             # Nothing returned for this station -> no column for this data
             if not payload or not payload.get("data"):
-                empty.append(data_type)
                 continue
 
             parser = PARSERS.get(data_type, parse_clm_daily)
@@ -182,7 +183,6 @@ def main(codes=None):
             # Drop columns that are empty for every row (all-missing data)
             df = df.dropna(axis=1, how="all")
             if df.empty or df.columns.tolist() == ["Date"]:
-                empty.append(data_type)
                 continue
 
             df = df.drop_duplicates(subset="Date")
@@ -192,26 +192,20 @@ def main(codes=None):
         if merged is None:
             # No dataType returned anything; still write the station's CSV
             # with just the identity columns
-            print("  No data available from any dataType; saving identity-only CSV.")
+            print("  No data available from any dataType; not saving CSV file.")
             merged = pd.DataFrame()
         else:
             merged = merged.sort_values("Date").reset_index(drop=True)
             print(f"  Got: {', '.join(got)}")
-        if empty:
-            print(f"  No data: {', '.join(empty)}")
 
-        # Station code, latitude, longitude as the first 3 columns
-        merged.insert(0, "Station_Code", code)
-        merged.insert(1, "Latitude", station["Latitude (N)"])
-        merged.insert(2, "Longitude", station["Longitude (E)"])
+            # Station code, latitude, longitude as the first 3 columns
+            merged.insert(0, "Station_Code", code)
+            merged.insert(1, "Latitude", station["Latitude (N)"])
+            merged.insert(2, "Longitude", station["Longitude (E)"])
 
-        output = STATION_DIR / f"{code}.csv"
-        merged.to_csv(output, index=False)
-        print(f"  Saved {len(merged)} rows x {len(merged.columns)} cols -> {output.name}")
+            output = STATION_DIR / f"{code}.csv"
+            merged.to_csv(output, index=False)
+            print(f"  Saved {len(merged)} rows x {len(merged.columns)} cols -> {output.name}")
 
-    print("\n=== Data Fetch Complete ===")
-    print(f"Station CSVs written to '{STATION_DIR}'")
-
-
-if __name__ == "__main__":
-    main()
+print("\n=== Data Fetch Complete ===")
+print(f"Station CSVs written to '{STATION_DIR}'")

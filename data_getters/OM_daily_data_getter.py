@@ -33,7 +33,7 @@ import requests
 # Configuration
 # ---------------------------------------------------------------------------
 # One CSV per year: raw_data/OM_daily_<year>.csv
-YEARS = [2024, 2025]
+YEARS = [2020, 2021, 2022, 2023]
 
 # Self-hosted Open-Meteo server (docker compose up -d inside open-meteo/).
 API_URL = os.environ.get("OM_API_URL", "http://localhost:8080/v1/archive")
