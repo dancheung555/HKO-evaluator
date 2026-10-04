@@ -39,3 +39,31 @@ docker compose down -v    # deletes every Parquet file in the volume
 The compose file and Dockerfile are what get pushed to GitHub. The volume
 itself stays on this machine; a clone can rebuild the image and re-download
 from the DATA.GOV.HK archive.
+
+## On-demand access and daily aggregation
+
+You usually do not need the raw backfill at all:
+
+- **Fetch a specific interval** (no Docker, works for anyone):
+
+  ```bash
+  python data_getters/nowcast_api.py --start 20240420-1400 --end 20240420-1500 --out rain.parquet
+  ```
+
+  Or from code:
+
+  ```python
+  from data_getters.nowcast_api import fetch_nowcast
+  df = fetch_nowcast("20240420-1400", "20240420-1500")
+  ```
+
+- **Summarise the archive to daily per-cell statistics** (N, avg, median, max,
+  min per day per grid cell) without storing raw snapshots:
+
+  ```bash
+  python data_getters/HKO_nowcast_aggregate.py --start 20250401 --end 20250430
+  ```
+
+  Output: `raw_data/HKO_nowcast_daily/YYYY-MM-DD.parquet` plus a combined
+  `raw_data/HKO_nowcast_daily.parquet`. Re-running skips days that are already
+  aggregated.

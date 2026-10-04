@@ -2,12 +2,12 @@ name: HKO current data
 
 on:
   schedule:
-    # Every 15 minutes. Note: GitHub may delay scheduled runs by a few
-    # minutes, and schedules only run on the default branch.
-    - cron: "*/15 * * * *"
+    # Hourly, on the hour. Note: GitHub may delay scheduled runs, and
+    # schedules only run on the default branch.
+    - cron: "0 * * * *"
   workflow_dispatch: # allow manual runs
 
-# Avoid overlapping runs piling up if a run takes longer than 15 minutes.
+# Avoid overlapping runs piling up if a run takes longer than an hour.
 concurrency:
   group: hko-current-data
   cancel-in-progress: true
