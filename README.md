@@ -1,6 +1,13 @@
 # HKO-evaluator
 Evaluate HKO weather forecasts (Task 1) and predict HKO extreme weather labels (Task 3)
 
+## Tasks covered
+
+| Task | Goal |
+| --- | --- |
+| Task 1 | - Evaluate how good HKO's forecasts are compared to actual observations |
+| Task 3 | - Create a model that will predict HKO extreme rain labels |
+
 ## Data sources
 
 - **HKO Open Data** - see lecture notes below; fetched by `data_getters/HKO_station_data.py`.
