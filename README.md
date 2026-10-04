@@ -3,31 +3,38 @@ Evaluate HKO weather forecasts (Task 1) and predict HKO extreme weather labels (
 
 ## Data sources
 
-- **HKO Open Data** - see lecture notes below; fetched by `data_getters/HKO_data_getter.py`.
+- **HKO Open Data** - see lecture notes below; fetched by `data_getters/HKO_station_data.py`.
 - **HKO Open Data (real-time)** - `data_getters/HKO_current_observations.py`
   (current `rhrread` conditions) and `data_getters/HKO_current_forecasts.py`
-  (9-day hourly OCF forecast); one CSV per station under
-  `raw_data/HKO_current_observations/` and `raw_data/HKO_forecasts/`.
+  (9-day hourly OCF forecast); one Parquet file per station under
+  `raw_data/HKO_current_observations_<time>/` and
+  `raw_data/HKO_current_forecasts_<time>/`. Fetched on a schedule by
+  `.github/workflows/hko_current.yml`.
 - **Open-Meteo (ERA5 reanalysis)** - fetched by `data_getters/OM_data_getter.py`
-  from a self-hosted Open-Meteo server (unlimited API calls). Start it with
+  (hourly) and `data_getters/OM_daily_data_getter.py` (daily aggregates) from a
+  self-hosted Open-Meteo server (unlimited API calls). Start it with
   `docker compose up -d` inside `open-meteo/`; see `open-meteo/README.md`.
-  Output is one CSV per year: `raw_data/OM_2024.csv`, `raw_data/OM_2025.csv`, ...
+  Output is one Parquet file per year: `raw_data/OM_2024.parquet`,
+  `raw_data/OM_daily_2024.parquet`, ...
+- **HKO Gridded Rainfall Nowcast** - historical snapshots fetched by
+  `data_getters/HKO_nowcast_forecasts.py` into the Docker volume
+  `hko-nowcast_nowcast-data`; see `hko-nowcast/README.md`.
 
 ## Data layout
 
 ### `raw_data/`
 
 Everything the getters download, kept in its raw (uncleaned) form. There are
-three families of historical CSV, two folders of real-time snapshots, and one
-leftover HTML page.
+three families of historical Parquet files and two families of real-time
+snapshots.
 
-**1. `raw_data/<YEAR>_Stations/<CODE>.csv` - HKO station observations**
+**1. `raw_data/<YEAR>_Stations/<CODE>.parquet` - HKO station observations**
 
-One CSV per weather station per year (`2020_Stations/` ... `2025_Stations/`),
-written by `data_getters/HKO_data_getter.py`. Each file holds **daily** rows for
-one station, so `HKO.csv` is the Hong Kong Observatory Headquarters, `HKA.csv`
-is the airport, `QUB.csv` is Quarry Bay, and so on (codes and names are listed in
-`HKO_standard_codes.tsv`).
+One Parquet file per weather station per year (`2020_Stations/` ... `2025_Stations/`),
+written by `data_getters/HKO_station_data.py`. Each file holds **daily** rows for
+one station, so `HKO.parquet` is the Hong Kong Observatory Headquarters, `HKA.parquet`
+is the airport, `QUB.parquet` is Quarry Bay, and so on (codes and names are listed in
+`HKO_standard_codes.csv`).
 
 The first three columns are always the station identity, then one row per day:
 
@@ -52,7 +59,7 @@ natural target/label source for Task 3 (extreme-weather labels) and the
 reference to score forecasts against in Task 1. Join to the Open-Meteo grid on
 `Date` (and the nearest grid point to the station's lat/lon).
 
-**2. `raw_data/OM_<YEAR>.csv` - Open-Meteo hourly grid data**
+**2. `raw_data/OM_<YEAR>.parquet` - Open-Meteo hourly grid data**
 
 Written by `data_getters/OM_data_getter.py` (currently 2024, 2025). One row per
 **(grid point, hour)** over a 0.1-degree grid covering Hong Kong
@@ -63,7 +70,7 @@ point, wet-bulb, humidity, pressure, precipitation/rain/showers, cloud cover
 `weather_code`, boundary-layer height, and soil temperature/moisture at several
 depths. This is the highest-resolution (hourly) form of the reanalysis data.
 
-**3. `raw_data/OM_daily_<YEAR>.csv` - Open-Meteo daily grid data**
+**3. `raw_data/OM_daily_<YEAR>.parquet` - Open-Meteo daily grid data**
 
 Written by `data_getters/OM_daily_data_getter.py`; files for 2020-2025 are
 present. Same
@@ -80,17 +87,18 @@ rows on `date`); the hourly files give finer detail when you need sub-daily
 signals such as overnight heat or rainfall timing. `weather_code` values are
 decoded in `weather_codes.txt`.
 
-**4. `raw_data/HKO_current_observations/<CODE>.csv` - real-time station snapshot**
+**4. `raw_data/HKO_current_observations_<time>/<CODE>.parquet` - real-time station snapshot**
 
-One CSV per station, written by `data_getters/HKO_current_observations.py` from
+One Parquet file per station, written by `data_getters/HKO_current_observations.py` from
 HKO's `rhrread` feed. The endpoint returns a single JSON payload covering every
-station at once, so the script matches HKO's place names against the TSV
-`Station Name` and splits the result out. This is a *snapshot*, not a history:
-re-running the script **overwrites** each file.
+station at once, so the script matches HKO's place names against the
+`Station Name` column in `HKO_standard_codes.csv` and splits the result out. Each run writes a fresh timestamped
+folder (`raw_data/HKO_current_observations_<time>/`), so re-running appends
+history instead of overwriting.
 
 | Column | Meaning |
 | --- | --- |
-| `Code`, `Latitude (N)`, `Longitude (E)` | Station identity (from `HKO_standard_codes.tsv`) |
+| `Code`, `Latitude (N)`, `Longitude (E)` | Station identity (from `HKO_standard_codes.csv`) |
 | `Temperature (C)` | Latest temperature reading |
 | `Humidity (%)` | Latest relative humidity |
 | `Rainfall (mm)` | Rainfall amount for the station (HKO's `max` field); blank when it reports none |
@@ -99,13 +107,13 @@ re-running the script **overwrites** each file.
 
 *How to use it:* the closest thing to "live" HKO data - useful for checking the
 conditions behind a Task 3 label, or as a sanity check against today's forecast.
-Because each file is overwritten on every run, archive the CSVs (or append them
+Because each file is overwritten on every run, archive the Parquet files (or append them
 to your own table) if you want an actual time series. Stations with no
-observation at all are skipped, so not every code in the TSV has a file.
+observation at all are skipped, so not every code in the CSV has a file.
 
-**5. `raw_data/HKO_forecasts/<CODE>.csv` - current 9-day hourly forecast**
+**5. `raw_data/HKO_current_forecasts_<time>/<CODE>.parquet` - current 9-day hourly forecast**
 
-Written by `data_getters/HKO_current_forecasts.py`, again one CSV per station.
+Written by `data_getters/HKO_current_forecasts.py`, again one Parquet file per station.
 These are the HKO/OCF forecasts that **Task 1 scores**, so they are the input to
 the evaluation rather than a feature. Only stations that actually publish an OCF
 forecast get a file; the rest 404 and are skipped.
@@ -114,7 +122,7 @@ One row per **forecast hour** (~230 rows, covering about nine days):
 
 | Column | Meaning |
 | --- | --- |
-| `Code`, `Latitude (N)`, `Longitude (E)` | Station identity (from `HKO_standard_codes.tsv`) |
+| `Code`, `Latitude (N)`, `Longitude (E)` | Station identity (from `HKO_standard_codes.csv`) |
 | `Forecast Hour` | Forecast valid time as a `YYYYMMDDHH` stamp |
 | `Temperature (C)` | Forecast temperature |
 | `Relative Humidity (%)` | Forecast relative humidity |
@@ -126,18 +134,10 @@ One row per **forecast hour** (~230 rows, covering about nine days):
 
 *How to use it:* parse `Forecast Hour` with
 `pd.to_datetime(..., format="%Y%m%d%H")` and join it against the observed
-history to measure forecast error - that comparison is Task 1. The whole file is
-replaced on each run, so run it a couple of times a day and keep the results if
-you want to study how a forecast evolves. The trailing row is often partial (a
-weather code and nothing else) and is kept with blanks rather than dropped.
-
-**6. `raw_data/_downloadpage.html`**
-
-A saved copy of HKO's "Daily Data Download" web page, kept for reference on the
-available stations/data types. It is not read by any script.
-
-`raw_data/HKO_current_forecasts/` is an empty leftover from an earlier output
-path; nothing writes to it and it can be deleted.
+history to measure forecast error - that comparison is Task 1. Each run writes a
+fresh timestamped folder (`raw_data/HKO_current_forecasts_<time>/`), so the
+history accumulates across runs. The trailing row is often partial (a weather
+code and nothing else) and is kept with blanks rather than dropped.
 
 ### `open-meteo/`
 

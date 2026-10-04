@@ -1,0 +1,31 @@
+# HKO gridded rainfall nowcast storage.
+#
+# Parquet files live in the named volume `nowcast-data` (mounted at /data), not in
+# raw_data/ on the host. Run the downloader from the repo root:
+#
+#   python data_getters/HKO_nowcast_forecasts.py --start 20230101 --end 20230107
+#
+# That re-executes this service. Equivalent direct call:
+#
+#   docker compose run --rm -T nowcast --start 20230101 --end 20230107
+#
+# Inspect stored files:
+#   docker compose run --rm -T --entrypoint ls nowcast /data
+# Wipe the volume (deletes every Parquet file):
+#   docker compose down -v
+
+name: hko-nowcast
+
+volumes:
+  nowcast-data:
+
+services:
+  nowcast:
+    build: .
+    image: hko-nowcast
+    volumes:
+      - nowcast-data:/data
+      - ../data_getters/HKO_nowcast_forecasts.py:/app/HKO_nowcast_forecasts.py:ro
+    environment:
+      HKO_NOWCAST_OUTPUT_DIR: /data
+      HKO_NOWCAST_IN_DOCKER: "1"

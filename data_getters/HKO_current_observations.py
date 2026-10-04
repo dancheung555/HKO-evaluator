@@ -1,5 +1,6 @@
 """
-Fetch current (real-time) HKO weather observations and save one CSV per station.
+Fetch current (real-time) HKO weather observations and save one Parquet file
+per station.
 
 The HKO "rhrread" endpoint returns a single JSON payload. The weather
 parameters live under the top-level keys "temperature", "humidity", "rainfall"
@@ -8,18 +9,19 @@ and "wind", each of which is an *object* of the form::
     {"data": [ {...}, ... ], "recordTime": "..."}
 
 Every entry in "data" is keyed by a human-readable *place* name. Those place
-names correspond to the "Station Name" column in HKO_standard_codes.tsv, so we
+names correspond to the "Station Name" column in HKO_standard_codes.csv, so we
 align each observation back to its station code by string-matching the place
 name, then write one row per station to
-raw_data/HKO_current_observations/<CODE>.csv.
+raw_data/HKO_current_observations_<time>/<CODE>.parquet.
 
 Stations with no matching observation (or an outdated/inactive code) are skipped
-silently and no (blank) CSV is written for them.
+silently and no (blank) Parquet file is written for them.
 """
 
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -30,14 +32,32 @@ import requests
 # ---------------------------------------------------------------------------
 DATA_GETTERS_DIR = Path(__file__).resolve().parent
 ROOT = DATA_GETTERS_DIR.parent
-TSV_PATH = ROOT / "HKO_standard_codes.tsv"
-OUTPUT_DIR = ROOT / "raw_data" / "HKO_current_observations"
+CODES_PATH = ROOT / "HKO_standard_codes.csv"
+RUN_STAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+
+def fresh_output_dir(prefix: str) -> Path:
+    """Return raw_data/<prefix>_<RUN_STAMP>, guaranteed not to exist yet.
+
+    The stamp has second resolution; if a directory with that name is somehow
+    already taken (two runs in the same second), append _2, _3, ... so a new
+    run can never overwrite a previous run's Parquet files.
+    """
+    candidate = ROOT / "raw_data" / f"{prefix}_{RUN_STAMP}"
+    suffix = 1
+    while candidate.exists():
+        suffix += 1
+        candidate = candidate.with_name(f"{prefix}_{RUN_STAMP}_{suffix}")
+    return candidate
+
+
+OUTPUT_DIR = fresh_output_dir("HKO_current_observations")
 
 ENDPOINT = "https://data.weather.gov.hk/weatherAPI/opendata/weather.php"
 REQUEST_TIMEOUT = 60
 
-# TSV columns we depend on.
-TSV_COLUMNS = ["Code", "Latitude (N)", "Longitude (E)", "Station Name"]
+# Codes-file columns we depend on.
+CODES_COLUMNS = ["Code", "Latitude (N)", "Longitude (E)", "Station Name"]
 
 # The three identity columns that must lead every output DataFrame.
 IDENTITY_COLUMNS = ["Code", "Latitude (N)", "Longitude (E)"]
@@ -47,7 +67,7 @@ def normalize(text: object) -> str:
     """Lowercase a label and drop everything that isn't a letter/digit.
 
     Used for a forgiving match between the API's "place" names (e.g.
-    "Hong Kong Observatory") and the TSV "Station Name"
+    "Hong Kong Observatory") and the codes-file "Station Name"
     (e.g. "Hong Kong Observatory Headquarters").
     """
     return re.sub(r"[^a-z0-9]", "", str(text).lower())
@@ -158,7 +178,7 @@ def build_station_rows(stations: pd.DataFrame, payload: dict) -> list[dict]:
 
 def main() -> None:
     stations = pd.read_csv(
-        TSV_PATH, sep="\t", encoding="utf-8-sig", usecols=TSV_COLUMNS
+        CODES_PATH, encoding="utf-8-sig", usecols=CODES_COLUMNS
     )
 
     payload = fetch_json(ENDPOINT)
@@ -183,8 +203,8 @@ def main() -> None:
 
     for code, group in df.groupby("Code", sort=False):
         out = group.reset_index(drop=True)
-        out.to_csv(OUTPUT_DIR / f"{code}.csv", index=False)
-        print(f"Saved {OUTPUT_DIR / f'{code}.csv'} ({len(out)} row(s))")
+        out.to_parquet(OUTPUT_DIR / f"{code}.parquet", index=False)
+        print(f"Saved {OUTPUT_DIR / f'{code}.parquet'} ({len(out)} row(s))")
 
     print(f"\nWrote {len(df)} observation(s) for {df['Code'].nunique()} stations.")
 

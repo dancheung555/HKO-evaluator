@@ -1,0 +1,9 @@
+# Raw downloaded data - large, regenerable, stored in Docker volume
+raw_data/*
+# The cron workflow commits the timestamped current-data snapshots back to the repo.
+!raw_data/HKO_current_observations_*/
+!raw_data/HKO_current_forecasts_*/
+# Per-station historical data is stored in the repo.
+!raw_data/*_Stations/
+clean_data/
+__pycache__/

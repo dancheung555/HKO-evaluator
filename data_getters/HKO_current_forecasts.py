@@ -1,13 +1,13 @@
 """
-Fetch the 9-day hourly HKO/OCF forecast for each station and save one CSV per
-station.
+Fetch the 9-day hourly HKO/OCF forecast for each station and save one Parquet
+file per station.
 
-Each station code from HKO_standard_codes.tsv is queried against the OCF
+Each station code from HKO_standard_codes.csv is queried against the OCF
 endpoint (https://maps.weather.gov.hk/ocf/dat/<CODE>.xml). Despite the ".xml"
 extension the endpoint actually serves **JSON**: a single object holding a
 "DailyForecast" list and an "HourlyWeatherForecast" list. We only keep the
 hourly list (one row per forecast hour) and write
-raw_data/HKO_forecasts/<CODE>.csv.
+raw_data/HKO_current_forecasts_<time>/<CODE>.parquet.
 
 Response key -> output column (see HOURLY_FIELDS): "ForecastHour" (a compact
 YYYYMMDDHH stamp), "ForecastTemperature", "ForecastRelativeHumidity",
@@ -17,12 +17,13 @@ partial (e.g. only a weather code for the last hour of the run); those rows are
 kept with NaN in the missing fields rather than dropped.
 
 Codes that return nothing (outdated/inactive stations, 404s, non-JSON bodies,
-or a payload with no hourly entries) are skipped silently and no blank CSV is
+or a payload with no hourly entries) are skipped silently and no blank Parquet file is
 written for them.
 """
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -33,15 +34,33 @@ import requests
 # ---------------------------------------------------------------------------
 DATA_GETTERS_DIR = Path(__file__).resolve().parent
 ROOT = DATA_GETTERS_DIR.parent
-TSV_PATH = ROOT / "HKO_standard_codes.tsv"
-OUTPUT_DIR = ROOT / "raw_data" / "HKO_current_forecasts"
+CODES_PATH = ROOT / "HKO_standard_codes.csv"
+RUN_STAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+
+def fresh_output_dir(prefix: str) -> Path:
+    """Return raw_data/<prefix>_<RUN_STAMP>, guaranteed not to exist yet.
+
+    The stamp has second resolution; if a directory with that name is somehow
+    already taken (two runs in the same second), append _2, _3, ... so a new
+    run can never overwrite a previous run's Parquet files.
+    """
+    candidate = ROOT / "raw_data" / f"{prefix}_{RUN_STAMP}"
+    suffix = 1
+    while candidate.exists():
+        suffix += 1
+        candidate = candidate.with_name(f"{prefix}_{RUN_STAMP}_{suffix}")
+    return candidate
+
+
+OUTPUT_DIR = fresh_output_dir("HKO_current_forecasts")
 
 BASE_URL = "https://maps.weather.gov.hk/ocf/dat/"
 REQUEST_TIMEOUT = 60
 
-# TSV columns we depend on; these also become the three leading columns of
-# every output frame, in TSV order: Code, Latitude (N), Longitude (E).
-TSV_COLUMNS = ["Code", "Latitude (N)", "Longitude (E)"]
+# Codes-file columns we depend on; these also become the three leading columns
+# of every output frame, in file order: Code, Latitude (N), Longitude (E).
+CODES_COLUMNS = ["Code", "Latitude (N)", "Longitude (E)"]
 
 # "ForecastWeather" is a categorical HKO icon code rather than a measurement, so
 # it is kept as a nullable integer instead of being coerced with the others.
@@ -116,7 +135,7 @@ def build_rows(payload: dict) -> list[dict]:
 
 def main() -> None:
     stations = pd.read_csv(
-        TSV_PATH, sep="\t", encoding="utf-8-sig", usecols=TSV_COLUMNS
+        CODES_PATH, encoding="utf-8-sig", usecols=CODES_COLUMNS
     )
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -133,7 +152,7 @@ def main() -> None:
 
         rows = build_rows(payload)
         if not rows:
-            continue  # nothing to save, so no blank CSV is written
+            continue  # nothing to save, so no blank Parquet file is written
 
         df = pd.DataFrame(rows)
 
@@ -159,9 +178,9 @@ def main() -> None:
         df.insert(0, "Latitude (N)", station["Latitude (N)"])
         df.insert(0, "Code", code)
 
-        df.to_csv(OUTPUT_DIR / f"{code}.csv", index=False)
+        df.to_parquet(OUTPUT_DIR / f"{code}.parquet", index=False)
         saved += 1
-        print(f"Saved {OUTPUT_DIR / f'{code}.csv'} ({len(df)} row(s))")
+        print(f"Saved {OUTPUT_DIR / f'{code}.parquet'} ({len(df)} row(s))")
 
     print(f"\nWrote forecasts for {saved} station(s).")
 

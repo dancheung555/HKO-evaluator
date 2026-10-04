@@ -38,8 +38,8 @@ curl "http://localhost:8080/v1/archive?latitude=22.3&longitude=114.2&start_date=
 ## Using it from the data getters
 
 `data_getters/OM_data_getter.py` already points at
-`http://localhost:8080/v1/archive` by default and writes one CSV per year
-(`raw_data/OM_2024.csv`, `raw_data/OM_2025.csv`, ...).
+`http://localhost:8080/v1/archive` by default and writes one Parquet file per
+year (`raw_data/OM_2024.parquet`, `raw_data/OM_2025.parquet`, ...).
 
 ```bash
 python data_getters/OM_data_getter.py
@@ -81,7 +81,7 @@ restarts and reboots - only `docker compose down -v` deletes it.
 
 If a data getter was running during the outage, check the end of its console
 output for `WARNING: N location(s) failed` - those grid points are missing
-from that year's CSV and the year needs to be re-run.
+from that year's Parquet file and the year needs to be re-run.
 
 ## Notes
 
