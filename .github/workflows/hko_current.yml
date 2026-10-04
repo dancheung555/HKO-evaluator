@@ -1,0 +1,67 @@
+name: HKO current data
+
+on:
+  schedule:
+    # Every 15 minutes. Note: GitHub may delay scheduled runs by a few
+    # minutes, and schedules only run on the default branch.
+    - cron: "*/15 * * * *"
+  workflow_dispatch: # allow manual runs
+
+# Avoid overlapping runs piling up if a run takes longer than 15 minutes.
+concurrency:
+  group: hko-current-data
+  cancel-in-progress: true
+
+permissions:
+  contents: write # needed to commit the fetched Parquet files back to the repo
+
+jobs:
+  fetch:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: data_getters
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: py -m pip install --quiet pandas requests pyarrow
+
+      - name: Fetch current observations
+        run: py HKO_current_observations.py
+
+      - name: Fetch current forecasts
+        run: py HKO_current_forecasts.py
+
+      # Each run writes fresh raw_data/HKO_current_*_<timestamp>/ folders, so
+      # committing them appends history instead of overwriting previous runs.
+      - name: Commit and push new data
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          shopt -s nullglob
+          dirs=(raw_data/HKO_current_observations_* raw_data/HKO_current_forecasts_*)
+          if [ ${#dirs[@]} -eq 0 ]; then
+            echo "No data directories found; nothing to commit."
+            exit 0
+          fi
+          git add -- "${dirs[@]}"
+
+          if git diff --cached --quiet; then
+            echo "No new data to commit."
+            exit 0
+          fi
+
+          git commit -m "Add HKO current data $(date -u +%Y%m%d_%H%M)"
+
+          # Another (delayed) run may have pushed in the meantime; rebase on
+          # top of it. Timestamped folder names mean no conflicts.
+          git pull --rebase --autostash origin "$GITHUB_REF_NAME"
+          git push origin HEAD
