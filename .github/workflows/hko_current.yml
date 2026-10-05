@@ -2,9 +2,11 @@ name: HKO current data
 
 on:
   schedule:
-    # Hourly, on the hour. Note: GitHub may delay scheduled runs, and
+    # Hourly at half past. GitHub's scheduler is busiest at the top of the
+    # hour, so firing at :30 avoids the high-load window and reduces delayed
+    # or dropped runs. Note: GitHub may still delay scheduled runs, and
     # schedules only run on the default branch.
-    - cron: "0 * * * *"
+    - cron: "30 * * * *"
   workflow_dispatch: # allow manual runs
 
 # Avoid overlapping runs piling up if a run takes longer than an hour.
