@@ -67,3 +67,9 @@ You usually do not need the raw backfill at all:
   Output: `HKO_nowcast_daily/YYYYMMDD.parquet` plus a combined
   `HKO_nowcast_daily.parquet`. Re-running skips days that are already
   aggregated.
+
+Note: raw snapshots stay local (Docker volume / `raw_data/`), but the daily
+aggregates are published to the public HF dataset
+`NotASI/HKO-EVALUATOR-DATA` - upload them with
+`python data_getters/hf_storage.py upload HKO_nowcast_daily` (and the combined
+`HKO_nowcast_daily.parquet`). See the main `README.md` for access.

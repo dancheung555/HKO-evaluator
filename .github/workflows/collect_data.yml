@@ -1,0 +1,122 @@
+name: Collect data (one-off)
+
+# Manual only - no schedule. These getters are expensive and are meant to be
+# run once (or when a dataset needs rebuilding), unlike the recurring HKO
+# current observations/forecasts, which run on a schedule in hko_current.yml.
+# Trigger from the Actions tab and pick the dataset(s) to collect; each
+# selected getter's output is uploaded to the HF dataset afterwards.
+
+on:
+  workflow_dispatch:
+    inputs:
+      stations:
+        description: "HKO_Stations_Data - historical per-station data (2020-2025)"
+        type: boolean
+        default: false
+      open_meteo:
+        description: "OM_data + OM_daily_data - Open-Meteo ERA5 grids (starts the self-hosted server)"
+        type: boolean
+        default: false
+      nowcast:
+        description: "HKO_nowcast_daily - aggregated gridded rainfall nowcast (slow; bound with the dates below)"
+        type: boolean
+        default: false
+      nowcast_start:
+        description: "Nowcast start date (YYYYMMDD); blank = script default"
+        type: string
+        default: ""
+      nowcast_end:
+        description: "Nowcast end date (YYYYMMDD); blank = script default"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write # lets the job request an OIDC token for the HF exchange
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest # Docker is available here for the Open-Meteo server
+    env:
+      # Trusted-publisher resource: the "datasets/" prefix selects the dataset
+      # repo. Keep this workflow's filename in sync with the Hub claims.
+      HF_OIDC_RESOURCE: datasets/NotASI/HKO-EVALUATOR-DATA
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --quiet pandas requests pyarrow "huggingface_hub>=1.19.0"
+
+      - name: Exchange OIDC token for a short-lived HF token
+        run: echo "HF_TOKEN=$(hf auth token)" >> "$GITHUB_ENV"
+
+      # --- HKO station history (one-off) --------------------------------------
+      - name: Collect HKO station data
+        if: ${{ inputs.stations }}
+        run: python data_getters/HKO_stations_data.py
+
+      - name: Upload HKO station data
+        if: ${{ inputs.stations }}
+        run: python data_getters/hf_storage.py upload HKO_Stations_Data
+
+      # --- Open-Meteo ERA5 grids (one-off; needs the self-hosted server) ------
+      - name: Start self-hosted Open-Meteo server
+        if: ${{ inputs.open_meteo }}
+        run: docker compose -f open-meteo/docker-compose.yaml up -d
+
+      - name: Wait for Open-Meteo server
+        if: ${{ inputs.open_meteo }}
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf "http://localhost:8080/v1/archive?latitude=22.3&longitude=114.2&start_date=2024-01-01&end_date=2024-01-01&hourly=temperature_2m" > /dev/null; then
+              echo "Open-Meteo is up."
+              exit 0
+            fi
+            echo "Waiting for Open-Meteo ($i/60)..."
+            sleep 5
+          done
+          echo "Open-Meteo did not become ready in time." >&2
+          exit 1
+
+      - name: Collect Open-Meteo hourly grid
+        if: ${{ inputs.open_meteo }}
+        run: python data_getters/OM_data_getter.py
+
+      - name: Collect Open-Meteo daily grid
+        if: ${{ inputs.open_meteo }}
+        run: python data_getters/OM_daily_data_getter.py
+
+      - name: Upload Open-Meteo grids
+        if: ${{ inputs.open_meteo }}
+        run: |
+          python data_getters/hf_storage.py upload OM_data
+          python data_getters/hf_storage.py upload OM_daily_data
+
+      # --- Nowcast daily aggregate (one-off) ----------------------------------
+      - name: Collect nowcast daily aggregate
+        if: ${{ inputs.nowcast }}
+        env:
+          NOWCAST_START: ${{ inputs.nowcast_start }}
+          NOWCAST_END: ${{ inputs.nowcast_end }}
+        run: |
+          if [ -n "$NOWCAST_START" ] && [ -n "$NOWCAST_END" ]; then
+            python data_getters/HKO_nowcast_aggregate.py --start "$NOWCAST_START" --end "$NOWCAST_END"
+          elif [ -n "$NOWCAST_START" ]; then
+            python data_getters/HKO_nowcast_aggregate.py --start "$NOWCAST_START"
+          elif [ -n "$NOWCAST_END" ]; then
+            python data_getters/HKO_nowcast_aggregate.py --end "$NOWCAST_END"
+          else
+            python data_getters/HKO_nowcast_aggregate.py
+          fi
+
+      - name: Upload nowcast daily aggregate
+        if: ${{ inputs.nowcast }}
+        run: |
+          python data_getters/hf_storage.py upload HKO_nowcast_daily
+          if [ -f HKO_nowcast_daily.parquet ]; then
+            python data_getters/hf_storage.py upload HKO_nowcast_daily.parquet
+          fi

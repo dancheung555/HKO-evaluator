@@ -1,0 +1,5 @@
+pandas
+numpy
+pyarrow
+requests
+huggingface_hub>=1.19.0

@@ -11,7 +11,10 @@ Evaluate HKO weather forecasts (Task 1) and predict HKO extreme weather labels
 ## Data overview
 
 Everything the getters download is kept in raw (uncleaned) form, split across
-top-level folders by source:
+top-level folders by source. The data itself lives in the public Hugging Face
+dataset [`NotASI/HKO-EVALUATOR-DATA`](https://huggingface.co/datasets/NotASI/HKO-EVALUATOR-DATA)
+(see [Accessing the data](#accessing-the-data-hugging-face)); the paths below are
+the same inside that repo:
 
 | Data | Location | Granularity | Used for |
 | --- | --- | --- | --- |
@@ -63,9 +66,11 @@ solar, soil):
   table for daily models - join to station rows on `date`.
 
 Served by the self-hosted Open-Meteo instance in `open-meteo/` (`docker
-compose up -d` to start, no rate limits). Outputs stay local and regenerable;
-only the fetching code and server config are in the repo. `weather_code`
-values are decoded in `weather_codes.txt`.
+compose up -d` to start, no rate limits). You still run the server to fetch a
+year, but the resulting files are uploaded to the
+[HF dataset](#accessing-the-data-hugging-face), so consumers can read them
+without the server; only the fetching code and server config are in the repo.
+`weather_code` values are decoded in `weather_codes.txt`.
 
 ### 2. HKO weather station data
 
@@ -87,7 +92,8 @@ carry hourly tide and high/low-tide columns):
 scores forecasts against.
 
 Two real-time feeds are collected hourly by the cron in
-`.github/workflows/hko_current.yml` and stored in `HKO_currents/`:
+`.github/workflows/hko_current.yml`, written under `HKO_currents/`, and pushed
+to the HF dataset (a new timestamped folder per run):
 
 - **Current observations** (`rhrread`): latest temperature / humidity /
   rainfall / wind per station, one row per station, written to
@@ -149,26 +155,99 @@ Historical Archive keeps every version.
   python data_getters/nowcast_api.py --start 20240420-1400 --end 20240420-1500 --out rain.parquet
   ```
 
-## What is and isn't in the repo
+## Where the data lives
 
-**Tracked in the repo:** `HKO_Stations_Data/`, `HKO_currents/`,
-`HKO_nowcast_daily/` - everything in the overview table except the Open-Meteo
-grids.
+Every table in the overview is stored in the public Hugging Face dataset
+[`NotASI/HKO-EVALUATOR-DATA`](https://huggingface.co/datasets/NotASI/HKO-EVALUATOR-DATA)
+under the same top-level paths (`HKO_Stations_Data/`, `HKO_currents/`,
+`HKO_nowcast_daily/`, `HKO_nowcast_daily.parquet`, `OM_data/`,
+`OM_daily_data/`). The GitHub repo keeps only the code, Docker config and
+`HKO_standard_codes.csv` - no data Parquet files.
 
-**Not on GitHub** (large and regenerable - the repo stores the fetching code
-instead of the bytes):
+Not on the Hub (large, regenerable or intermediate):
 
-- `OM_data/` and `OM_daily_data/` - the Open-Meteo grids. You re-fetch them
-  from the self-hosted server in minutes.
 - Raw nowcast snapshots - ~150k files (~5 GB) of ~6-minute snapshots, kept in
   the `hko-nowcast` Docker volume (or `raw_data/HKO_nowcast/` with
   `--local`). Pull only the interval you need with `fetch_nowcast()`.
-- `HKO_nowcast_daily.parquet` - the combined nowcast file, rebuilt by
-  `data_getters/HKO_nowcast_aggregate.py` from `HKO_nowcast_daily/` on every
-  run.
 - The Open-Meteo server cache (Docker volume `open-meteo_open-meteo-data`) -
   raw ERA5 source files the server downloads on demand (~10+ GB). It lives on
   whichever machine runs the server.
+
+## Accessing the data (Hugging Face)
+
+The dataset is public - reading needs no account or token. Use
+`data_getters/hf_storage.py`:
+
+```python
+from data_getters.hf_storage import fetch_file, snapshot
+
+# One file, cached - pass the path straight to pandas.
+df = pd.read_parquet(fetch_file("OM_data/OM_2024.parquet"))
+
+# Or mirror the whole dataset (or a glob subset) into ./data.
+snapshot("data")
+snapshot("data", include=["HKO_Stations_Data/*/*.parquet"])
+```
+
+From the shell (equivalent to the `hf download` CLI):
+
+```bash
+python data_getters/hf_storage.py fetch OM_data/OM_2024.parquet
+python data_getters/hf_storage.py snapshot --local-dir data
+```
+
+### Publishing new data
+
+Getters still write local Parquet files. Uploading needs write access, so log
+in once (a user token with write access to the repo):
+
+```bash
+hf auth login
+```
+
+Then, after running a getter, upload the new files:
+
+```bash
+python data_getters/hf_storage.py upload OM_data
+```
+
+`upload` only adds or overwrites files - it never deletes anything on the Hub,
+so timestamped `HKO_currents` runs append history. CI
+(`.github/workflows/hko_current.yml`) does this automatically for
+`HKO_currents/` every 30 minutes through the repo's trusted publisher, so no HF
+token is stored in GitHub.
+
+The dataset's own landing page is `hf_dataset_card.md`; publish it once with:
+
+```bash
+python data_getters/hf_storage.py upload hf_dataset_card.md --repo-path README.md
+```
+
+### One-off datasets (manual workflow)
+
+The historical and grid datasets are **not scheduled**. To collect and publish
+one, run the **Collect data (one-off)** workflow from the Actions tab
+(`.github/workflows/collect_data.yml`, `workflow_dispatch` only) and tick the
+target:
+
+| Input | Getter(s) | Uploaded |
+| --- | --- | --- |
+| `stations` | `HKO_stations_data.py` | `HKO_Stations_Data/` |
+| `open_meteo` | `OM_data_getter.py`, `OM_daily_data_getter.py` | `OM_data/`, `OM_daily_data/` |
+| `nowcast` | `HKO_nowcast_aggregate.py` | `HKO_nowcast_daily/`, `HKO_nowcast_daily.parquet` |
+
+`open_meteo` starts the self-hosted server inside the job. `nowcast` defaults to
+the script's full archive range; set `nowcast_start`/`nowcast_end` (`YYYYMMDD`)
+to bound it. Only the recurring current observations and forecasts run on a
+schedule (`hko_current.yml`); the one-off getters are never scheduled and
+`.github/workflows/hko_current.yml` never invokes them.
+
+To run a one-off getter locally instead, run it and upload its output:
+
+```bash
+python data_getters/HKO_stations_data.py
+python data_getters/hf_storage.py upload HKO_Stations_Data
+```
 
 ## open-meteo/ - the self-hosted server
 

@@ -45,6 +45,17 @@ year (`OM_data/OM_2024.parquet`, `OM_data/OM_2025.parquet`, ...).
 python data_getters/OM_data_getter.py
 ```
 
+The server is only needed to **generate** the files. The results are published
+to the public HF dataset `NotASI/HKO-EVALUATOR-DATA`, so other machines can
+read them without running a server:
+
+```bash
+python data_getters/hf_storage.py upload OM_data
+python data_getters/hf_storage.py upload OM_daily_data
+```
+
+See the main `README.md` for how to authenticate and download.
+
 To temporarily fall back to the public (rate-limited) API:
 
 ```bash

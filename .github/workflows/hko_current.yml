@@ -15,7 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write # needed to commit the fetched Parquet files back to the repo
+  contents: read # only checkout is needed; data no longer goes back to git
+  id-token: write # lets the job request an OIDC token for the HF exchange
 
 jobs:
   fetch:
@@ -31,7 +32,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: py -m pip install --quiet pandas requests pyarrow
+        run: py -m pip install --quiet pandas requests pyarrow "huggingface_hub>=1.19.0"
 
       - name: Fetch current observations
         run: py HKO_current_observations.py
@@ -39,31 +40,25 @@ jobs:
       - name: Fetch current forecasts
         run: py HKO_current_forecasts.py
 
-      # Each run writes fresh HKO_currents/HKO_current_*_<timestamp>/ folders, so
-      # committing them appends history instead of overwriting previous runs.
-      - name: Commit and push new data
+      # Each run writes fresh HKO_currents/HKO_current_*_<timestamp>/ folders.
+      # The runner starts from a clean checkout (data is gitignored), so the
+      # upload only ever contains this run's folders and appends history.
+      - name: Exchange OIDC token for a short-lived HF token
         working-directory: ${{ github.workspace }}
-        shell: bash
+        env:
+          # Trusted-publisher resource: the "datasets/" prefix selects the
+          # dataset repo. The workflow must not be renamed, or the claims
+          # configured on the Hub will stop matching.
+          HF_OIDC_RESOURCE: datasets/NotASI/HKO-EVALUATOR-DATA
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          $token = hf auth token
+          "HF_TOKEN=$token" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-          shopt -s nullglob
-          dirs=(HKO_currents/HKO_current_observations_* HKO_currents/HKO_current_forecasts_*)
-          if [ ${#dirs[@]} -eq 0 ]; then
-            echo "No data directories found; nothing to commit."
-            exit 0
-          fi
-          git add -- "${dirs[@]}"
-
-          if git diff --cached --quiet; then
-            echo "No new data to commit."
-            exit 0
-          fi
-
-          git commit -m "Add HKO current data $(date -u +%Y%m%d_%H%M)"
-
-          # Another (delayed) run may have pushed in the meantime; rebase on
-          # top of it. Timestamped folder names mean no conflicts.
-          git pull --rebase --autostash origin "$GITHUB_REF_NAME"
-          git push origin HEAD
+      - name: Upload new data to Hugging Face
+        working-directory: ${{ github.workspace }}
+        run: |
+          if (Test-Path HKO_currents) {
+            py data_getters/hf_storage.py upload HKO_currents
+          } else {
+            Write-Host "No HKO_currents directory; nothing to upload."
+          }
