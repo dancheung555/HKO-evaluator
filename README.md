@@ -212,10 +212,24 @@ python data_getters/hf_storage.py upload OM_data
 ```
 
 `upload` only adds or overwrites files - it never deletes anything on the Hub,
-so timestamped `HKO_currents` runs append history. CI
-(`.github/workflows/hko_current.yml`) does this automatically for
-`HKO_currents/` every 30 minutes through the repo's trusted publisher, so no HF
-token is stored in GitHub.
+so timestamped `HKO_currents` runs append history. Set the `HF_TOKEN`
+environment variable instead of `hf auth login` for a non-interactive token.
+
+To test an upload without touching the real dataset, point the helper at a
+scratch repo (it must exist and your token needs write access):
+
+```bash
+HF_REPO_ID=NotASI/HKO-EVALUATOR-DATA-TEST python data_getters/hf_storage.py upload OM_data
+```
+
+(`HF_REPO_TYPE` overrides the repo type if needed; both default to the
+production dataset.)
+
+CI (`.github/workflows/hko_current.yml`) does this automatically for
+`HKO_currents/` every 30 minutes: it mints a short-lived, repo-scoped token via
+the OIDC trusted publisher and falls back to the `HF_TOKEN` repository secret
+when OIDC is unavailable. The manual one-off workflow uses the same token
+resolution.
 
 The dataset's own landing page is `hf_dataset_card.md`; publish it once with:
 

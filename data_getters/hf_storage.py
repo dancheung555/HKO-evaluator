@@ -5,16 +5,26 @@ All getter output now lives in the dataset repository
 local Parquet files exactly as before; this module is the single place that
 moves those files to and from the Hub.
 
+Environment overrides
+---------------------
+- ``HF_REPO_ID``   target repo (default ``NotASI/HKO-EVALUATOR-DATA``). Point a
+                   test run at a scratch repo, e.g.
+                   ``HF_REPO_ID=NotASI/HKO-EVALUATOR-DATA-TEST``.
+- ``HF_REPO_TYPE`` ``dataset`` (default), ``model`` or ``space``.
+- ``HF_TOKEN``     token to authenticate with; ``huggingface_hub`` reads it
+                   automatically. In CI the workflow sets it from the OIDC
+                   exchange, falling back to the ``HF_TOKEN`` secret.
+
 Authentication
 --------------
 - Reading is anonymous: the dataset is public, so ``snapshot``/``fetch_file``
   need no token.
 - Uploading needs write access. Locally, run ``hf auth login`` once (a user
-  token with write access to the repo); ``huggingface_hub`` then finds it
-  automatically.
+  token with write access to the repo), or set ``HF_TOKEN``.
 - In CI (GitHub Actions): the workflow exchanges its OIDC token for a
-  short-lived, repo-scoped write token via the trusted publisher and exports it
-  as ``HF_TOKEN``. See ``.github/workflows/hko_current.yml``.
+  short-lived, repo-scoped write token via the trusted publisher, and falls
+  back to the ``HF_TOKEN`` secret when OIDC is unavailable. See
+  ``.github/workflows/``.
 
 CLI
 ---
@@ -33,16 +43,33 @@ CLI
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 
 from huggingface_hub import HfApi, hf_hub_download, snapshot_download
 
-# The public dataset repo that is now the single home for all project data.
-REPO_ID = "NotASI/HKO-EVALUATOR-DATA"
-REPO_TYPE = "dataset"
+# Defaults for the public dataset repo that is the single home for all project
+# data. Override at runtime with HF_REPO_ID / HF_REPO_TYPE (e.g. to point a test
+# run at a scratch repo).
+DEFAULT_REPO_ID = "NotASI/HKO-EVALUATOR-DATA"
+DEFAULT_REPO_TYPE = "dataset"
+
+# Backwards-compatible aliases for the defaults.
+REPO_ID = DEFAULT_REPO_ID
+REPO_TYPE = DEFAULT_REPO_TYPE
 
 # Project root (parent of data_getters/), used to derive repo paths.
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def repo_id() -> str:
+    """Dataset repo to use, honouring the ``HF_REPO_ID`` override."""
+    return os.environ.get("HF_REPO_ID") or DEFAULT_REPO_ID
+
+
+def repo_type() -> str:
+    """Repo type to use, honouring the ``HF_REPO_TYPE`` override."""
+    return os.environ.get("HF_REPO_TYPE") or DEFAULT_REPO_TYPE
 
 
 def default_repo_path(local_path: Path) -> str:
@@ -90,8 +117,8 @@ def upload(
             print(f"No files to upload under {local_path}; skipping.")
             return None
         return api.upload_folder(
-            repo_id=REPO_ID,
-            repo_type=REPO_TYPE,
+            repo_id=repo_id(),
+            repo_type=repo_type(),
             folder_path=str(local_path),
             path_in_repo=target,
             allow_patterns=include,
@@ -100,8 +127,8 @@ def upload(
         )
 
     return api.upload_file(
-        repo_id=REPO_ID,
-        repo_type=REPO_TYPE,
+        repo_id=repo_id(),
+        repo_type=repo_type(),
         path_or_fileobj=str(local_path),
         path_in_repo=target,
         commit_message=commit_message,
@@ -119,8 +146,8 @@ def snapshot(
     are transferred on repeat calls.
     """
     path = snapshot_download(
-        repo_id=REPO_ID,
-        repo_type=REPO_TYPE,
+        repo_id=repo_id(),
+        repo_type=repo_type(),
         local_dir=str(local_dir),
         allow_patterns=include,
         ignore_patterns=exclude,
@@ -134,7 +161,7 @@ def fetch_file(repo_path: str) -> Path:
     The returned path can be passed straight to ``pd.read_parquet``.
     """
     return Path(
-        hf_hub_download(repo_id=REPO_ID, filename=repo_path, repo_type=REPO_TYPE)
+        hf_hub_download(repo_id=repo_id(), filename=repo_path, repo_type=repo_type())
     )
 
 
@@ -157,7 +184,7 @@ def _add_pattern_flags(parser: argparse.ArgumentParser) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description=f"Upload/download project data on {REPO_ID}.",
+        description=f"Upload/download project data on {repo_id()}.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -195,7 +222,7 @@ def main() -> None:
             exclude=args.exclude,
         )
         if info is not None:
-            print(f"Uploaded {args.local_path} -> {REPO_ID}")
+            print(f"Uploaded {args.local_path} -> {repo_id()}")
             print(info)
     elif args.command == "snapshot":
         path = snapshot(

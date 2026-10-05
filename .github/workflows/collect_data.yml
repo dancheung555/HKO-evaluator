@@ -51,8 +51,18 @@ jobs:
       - name: Install dependencies
         run: pip install --quiet pandas requests pyarrow "huggingface_hub>=1.19.0"
 
-      - name: Exchange OIDC token for a short-lived HF token
-        run: echo "HF_TOKEN=$(hf auth token)" >> "$GITHUB_ENV"
+      - name: Resolve Hugging Face token
+        env:
+          # Fallback used when the OIDC exchange is unavailable: a write token.
+          HF_TOKEN_SECRET: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -n "$HF_TOKEN_SECRET" ]; then
+            echo "Using the HF_TOKEN secret."
+            echo "HF_TOKEN=$HF_TOKEN_SECRET" >> "$GITHUB_ENV"
+          else
+            echo "No HF_TOKEN secret set; using the OIDC trusted publisher."
+            echo "HF_TOKEN=$(hf auth token)" >> "$GITHUB_ENV"
+          fi
 
       # --- HKO station history (one-off) --------------------------------------
       - name: Collect HKO station data

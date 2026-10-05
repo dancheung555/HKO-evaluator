@@ -3,10 +3,10 @@ name: HKO current data
 on:
   schedule:
     # Hourly at half past. GitHub's scheduler is busiest at the top of the
-    # hour, so firing at :30 avoids the high-load window and reduces delayed
+    # hour, so firing at :17 avoids the high-load window and reduces delayed
     # or dropped runs. Note: GitHub may still delay scheduled runs, and
     # schedules only run on the default branch.
-    - cron: "30 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch: # allow manual runs
 
 # Avoid overlapping runs piling up if a run takes longer than an hour.
@@ -43,16 +43,24 @@ jobs:
       # Each run writes fresh HKO_currents/HKO_current_*_<timestamp>/ folders.
       # The runner starts from a clean checkout (data is gitignored), so the
       # upload only ever contains this run's folders and appends history.
-      - name: Exchange OIDC token for a short-lived HF token
+      - name: Resolve Hugging Face token
         working-directory: ${{ github.workspace }}
         env:
+          # Fallback used when the OIDC exchange is unavailable: a write token.
+          HF_TOKEN_SECRET: ${{ secrets.HF_TOKEN }}
           # Trusted-publisher resource: the "datasets/" prefix selects the
           # dataset repo. The workflow must not be renamed, or the claims
           # configured on the Hub will stop matching.
           HF_OIDC_RESOURCE: datasets/NotASI/HKO-EVALUATOR-DATA
         run: |
-          $token = hf auth token
-          "HF_TOKEN=$token" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          if (-not [string]::IsNullOrEmpty($env:HF_TOKEN_SECRET)) {
+            Write-Host "Using the HF_TOKEN secret."
+            "HF_TOKEN=$env:HF_TOKEN_SECRET" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          } else {
+            Write-Host "No HF_TOKEN secret set; using the OIDC trusted publisher."
+            $token = hf auth token
+            "HF_TOKEN=$token" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          }
 
       - name: Upload new data to Hugging Face
         working-directory: ${{ github.workspace }}
