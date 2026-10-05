@@ -64,6 +64,6 @@ You usually do not need the raw backfill at all:
   python data_getters/HKO_nowcast_aggregate.py --start 20250401 --end 20250430
   ```
 
-  Output: `raw_data/HKO_nowcast_daily/YYYY-MM-DD.parquet` plus a combined
-  `raw_data/HKO_nowcast_daily.parquet`. Re-running skips days that are already
+  Output: `HKO_nowcast_daily/YYYYMMDD.parquet` plus a combined
+  `HKO_nowcast_daily.parquet`. Re-running skips days that are already
   aggregated.

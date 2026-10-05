@@ -1,11 +1,8 @@
 # Raw downloaded data - large, regenerable, kept out of the repo by default
 raw_data/*
-# The cron workflow commits the timestamped current-data snapshots back to the repo.
-!raw_data/HKO_current_observations_*/
-!raw_data/HKO_current_forecasts_*/
-# Per-station historical data is stored in the repo.
-!raw_data/*_Stations/
-# Aggregated nowcast statistics are stored in the repo.
-!raw_data/HKO_nowcast_daily/
-!raw_data/HKO_nowcast_daily.parquet
+# Open-Meteo grid data is large and regenerable; kept out of the repo.
+OM_data/
+OM_daily_data/
+# The combined nowcast file is rebuilt from HKO_nowcast_daily/ on every run.
+HKO_nowcast_daily.parquet
 __pycache__/

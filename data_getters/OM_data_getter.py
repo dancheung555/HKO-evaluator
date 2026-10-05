@@ -1,7 +1,7 @@
 """Fetch full years of Open-Meteo historical (ERA5) data for the HK grid.
 
 Pulls from a self-hosted Open-Meteo API (see open-meteo/README.md) so there
-are no call limits. Each year is saved to raw_data/OM_<year>.parquet.
+are no call limits. Each year is saved to OM_data/OM_<year>.parquet.
 
 To use the public API instead (rate limited, ~10k calls/day):
     set OM_API_URL=https://archive-api.open-meteo.com/v1/archive
@@ -21,8 +21,8 @@ import requests
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-# One Parquet file per year: raw_data/OM_<year>.parquet
-YEARS = [2024, 2025]
+# One Parquet file per year: OM_data/OM_<year>.parquet
+YEARS = [2020, 2021, 2022, 2023, 2024, 2025]
 
 # Self-hosted Open-Meteo server (docker compose up -d inside open-meteo/).
 API_URL = os.environ.get("OM_API_URL", "http://localhost:8080/v1/archive")
@@ -36,9 +36,9 @@ RETRY_PAUSE = 10  # seconds, doubled after each failed attempt
 # ERA5 archive lags real time by ~5 days; clamp requests for the current year.
 LAST_ERA5_DAY = dt.date.today() - dt.timedelta(days=6)
 
-# Project root (parent of data_getters/) and raw output path
+# Project root (parent of data_getters/) and output path
 ROOT = Path(__file__).resolve().parent.parent
-RAW_DIR = ROOT / "raw_data"
+RAW_DIR = ROOT / "OM_data"
 
 # Grid over Hong Kong, increment by 0.1 degrees
 INCREMENT = 0.1
@@ -142,7 +142,7 @@ def fetch_location_year(lat: float, lon: float, year: int) -> pd.DataFrame | Non
 
 
 def fetch_year(year: int) -> Path | None:
-    """Fetch every grid location for one year and save raw_data/OM_<year>.parquet."""
+    """Fetch every grid location for one year and save OM_data/OM_<year>.parquet."""
     print(f"\n=== Fetching {year} ({len(locations)} locations) from {API_URL} ===")
     frames: list[pd.DataFrame] = []
     failed: list[tuple[float, float]] = []

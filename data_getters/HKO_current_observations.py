@@ -12,7 +12,7 @@ Every entry in "data" is keyed by a human-readable *place* name. Those place
 names correspond to the "Station Name" column in HKO_standard_codes.csv, so we
 align each observation back to its station code by string-matching the place
 name, then write one row per station to
-raw_data/HKO_current_observations_<time>/<CODE>.parquet.
+HKO_currents/HKO_current_observations_<time>/<CODE>.parquet.
 
 Stations with no matching observation (or an outdated/inactive code) are skipped
 silently and no (blank) Parquet file is written for them.
@@ -37,13 +37,13 @@ RUN_STAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 
 
 def fresh_output_dir(prefix: str) -> Path:
-    """Return raw_data/<prefix>_<RUN_STAMP>, guaranteed not to exist yet.
+    """Return HKO_currents/<prefix>_<RUN_STAMP>, guaranteed not to exist yet.
 
     The stamp has second resolution; if a directory with that name is somehow
     already taken (two runs in the same second), append _2, _3, ... so a new
     run can never overwrite a previous run's Parquet files.
     """
-    candidate = ROOT / "raw_data" / f"{prefix}_{RUN_STAMP}"
+    candidate = ROOT / "HKO_currents" / f"{prefix}_{RUN_STAMP}"
     suffix = 1
     while candidate.exists():
         suffix += 1

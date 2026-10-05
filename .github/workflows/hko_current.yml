@@ -39,7 +39,7 @@ jobs:
       - name: Fetch current forecasts
         run: py HKO_current_forecasts.py
 
-      # Each run writes fresh raw_data/HKO_current_*_<timestamp>/ folders, so
+      # Each run writes fresh HKO_currents/HKO_current_*_<timestamp>/ folders, so
       # committing them appends history instead of overwriting previous runs.
       - name: Commit and push new data
         working-directory: ${{ github.workspace }}
@@ -49,7 +49,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           shopt -s nullglob
-          dirs=(raw_data/HKO_current_observations_* raw_data/HKO_current_forecasts_*)
+          dirs=(HKO_currents/HKO_current_observations_* HKO_currents/HKO_current_forecasts_*)
           if [ ${#dirs[@]} -eq 0 ]; then
             echo "No data directories found; nothing to commit."
             exit 0

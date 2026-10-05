@@ -39,7 +39,7 @@ curl "http://localhost:8080/v1/archive?latitude=22.3&longitude=114.2&start_date=
 
 `data_getters/OM_data_getter.py` already points at
 `http://localhost:8080/v1/archive` by default and writes one Parquet file per
-year (`raw_data/OM_2024.parquet`, `raw_data/OM_2025.parquet`, ...).
+year (`OM_data/OM_2024.parquet`, `OM_data/OM_2025.parquet`, ...).
 
 ```bash
 python data_getters/OM_data_getter.py

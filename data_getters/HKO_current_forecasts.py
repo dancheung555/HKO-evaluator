@@ -7,7 +7,7 @@ endpoint (https://maps.weather.gov.hk/ocf/dat/<CODE>.xml). Despite the ".xml"
 extension the endpoint actually serves **JSON**: a single object holding a
 "DailyForecast" list and an "HourlyWeatherForecast" list. We only keep the
 hourly list (one row per forecast hour) and write
-raw_data/HKO_current_forecasts_<time>/<CODE>.parquet.
+HKO_currents/HKO_current_forecasts_<time>/<CODE>.parquet.
 
 Response key -> output column (see HOURLY_FIELDS): "ForecastHour" (a compact
 YYYYMMDDHH stamp), "ForecastTemperature", "ForecastRelativeHumidity",
@@ -39,13 +39,13 @@ RUN_STAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 
 
 def fresh_output_dir(prefix: str) -> Path:
-    """Return raw_data/<prefix>_<RUN_STAMP>, guaranteed not to exist yet.
+    """Return HKO_currents/<prefix>_<RUN_STAMP>, guaranteed not to exist yet.
 
     The stamp has second resolution; if a directory with that name is somehow
     already taken (two runs in the same second), append _2, _3, ... so a new
     run can never overwrite a previous run's Parquet files.
     """
-    candidate = ROOT / "raw_data" / f"{prefix}_{RUN_STAMP}"
+    candidate = ROOT / "HKO_currents" / f"{prefix}_{RUN_STAMP}"
     suffix = 1
     while candidate.exists():
         suffix += 1

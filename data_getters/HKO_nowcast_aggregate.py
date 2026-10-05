@@ -10,9 +10,9 @@ is fully retained, only the time axis is summarised.
 
 Output
 ------
-- ``raw_data/HKO_nowcast_daily/YYYYMMDD.parquet``   one file per day (resume
+- ``HKO_nowcast_daily/YYYYMMDD.parquet``   one file per day (resume
   marker: a day whose file exists is skipped without any requests)
-- ``raw_data/HKO_nowcast_daily.parquet``              the same rows concatenated
+- ``HKO_nowcast_daily.parquet``              the same rows concatenated
 
 Columns: ``Date`` (``YYYY-MM-DD``, the archive version's Hong-Kong-time day),
 ``Latitude (degree)``, ``Longitude (degree)``, ``N``, ``Avg Rainfall (mm)``,
@@ -54,9 +54,8 @@ from HKO_nowcast_forecasts import (
 # Configuration
 # ---------------------------------------------------------------------------
 ROOT = Path(__file__).resolve().parent.parent
-RAW_DIR = ROOT / "raw_data"
-OUTPUT_DIR = RAW_DIR / "HKO_nowcast_daily"          # one file per day
-COMBINED_FILE = RAW_DIR / "HKO_nowcast_daily.parquet"  # all days concatenated
+OUTPUT_DIR = ROOT / "HKO_nowcast_daily"              # one file per day
+COMBINED_FILE = ROOT / "HKO_nowcast_daily.parquet"   # all days concatenated
 
 # Inclusive archive date range, as YYYYMMDD
 START_DATE = "20220601"
