@@ -1,8 +1,3 @@
-# Raw downloaded data - large, regenerable, kept out of the repo by default
-raw_data/*
-# Open-Meteo grid data is large and regenerable; kept out of the repo.
 OM_data/
 OM_daily_data/
-# The combined nowcast file is rebuilt from HKO_nowcast_daily/ on every run.
-HKO_nowcast_daily.parquet
 __pycache__/
