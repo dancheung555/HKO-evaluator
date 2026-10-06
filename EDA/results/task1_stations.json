@@ -1,0 +1,18 @@
+{
+  "rows": 98915,
+  "stations": 46,
+  "date_min": "2020-01-01",
+  "date_max": "2025-12-31",
+  "mean_temp_wet": 27.75,
+  "mean_temp_dry": 20.1,
+  "hottest_month": "Jul",
+  "hottest_month_temp": 28.92,
+  "coolest_month": "Jan",
+  "coolest_month_temp": 16.31,
+  "hottest_station": "YLP",
+  "coolest_station": "TMS",
+  "station_spread_C": 8.1,
+  "pct_stationdays_ge33_2020": 11.7,
+  "pct_stationdays_ge33_2025": 12.4,
+  "missing_mean_temp": 0.0325
+}

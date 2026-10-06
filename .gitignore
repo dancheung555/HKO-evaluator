@@ -15,3 +15,5 @@ raw_data/*
 .venv/
 __pycache__/
 .env
+# LaTeX files
+*.tex

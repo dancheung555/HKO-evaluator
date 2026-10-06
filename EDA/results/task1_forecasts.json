@@ -1,0 +1,12 @@
+{
+  "forecast_runs": 8,
+  "forecast_stations": 38,
+  "forecast_rows": 67396,
+  "valid_min": "2026-10-04 22:00:00",
+  "valid_max": "2026-10-15 02:00:00",
+  "rows_past_valid": 3492,
+  "mean_abs_revision_C": 0.07,
+  "validity_pairs": 104,
+  "validity_bias_C": 0.53,
+  "validity_mae_C": 1.04
+}

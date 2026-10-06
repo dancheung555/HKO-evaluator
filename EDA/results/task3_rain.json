@@ -1,0 +1,16 @@
+{
+  "om_grid_hours": 5786880,
+  "om_pct_wet": 25.63,
+  "om_pct_ge30": 0.00586,
+  "om_pct_ge50": 0.00074,
+  "om_pct_ge70": 5.2e-05,
+  "om_hours_ge30": 339,
+  "wettest_hour": 9,
+  "wettest_month": "Aug",
+  "driest_month": "Jan",
+  "nowcast_days": 371,
+  "nowcast_pct_celldays_ge15": 8.88,
+  "nowcast_pct_celldays_ge25": 3.9755,
+  "crosscheck_days": 371,
+  "crosscheck_r": 0.3
+}
